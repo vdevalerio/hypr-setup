@@ -1,0 +1,2 @@
+# Lets the desktop session open and close the casting ports without a password prompt (scripts/cast.sh).
+%wheel ALL=(root) NOPASSWD: /usr/local/bin/hypr-cast-firewall open, /usr/local/bin/hypr-cast-firewall close

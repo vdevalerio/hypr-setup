@@ -15,6 +15,7 @@
 # │  ./install.sh gpuprofile GPU side of the power profile (sudoers helper)│
 # │  ./install.sh thermal    Acer Nitro fan sensors + thermal profile     │
 # │  ./install.sh limits     CPU/RAM limits: desktop priority + Docker    │
+# │  ./install.sh cast       wireless screen on a TV (Miracast/Chromecast) │
 # │  ./install.sh faillock   login attempt limit (10 tries, 10 min lock)   │
 # │  ./install.sh claude     Claude Code: status line + settings merge    │
 # │  ./install.sh tts        natural voices (Piper) for Foliate & co.    │
@@ -125,6 +126,10 @@ PKGS_SYSTEM=(networkmanager network-manager-applet bluez bluez-utils blueman pow
 PKGS_CAPTURE=(grim slurp satty wl-clipboard cliphist jq imagemagick gpu-screen-recorder
               tesseract tesseract-data-eng tesseract-data-por tesseract-data-jpn tesseract-data-rus)
 PKGS_BACKUP=(restic rclone)
+# Wireless screen on a TV (scripts/cast.sh): codecs for gnome-network-displays; dnsmasq is used by
+# NetworkManager for Wi-Fi Direct (its own service stays off), avahi finds Chromecast TVs
+PKGS_CAST=(avahi dnsmasq gst-plugins-good gst-plugins-bad gst-plugins-ugly gst-libav gst-plugin-pipewire
+           gst-plugin-va gst-rtsp-server)
 PKGS_LOOK=(ttf-jetbrains-mono-nerd ttf-nerd-fonts-symbols noto-fonts noto-fonts-emoji noto-fonts-cjk adwaita-fonts
            papirus-icon-theme adw-gtk-theme nwg-look qt6ct)
 PKGS_INPUT=(fcitx5 fcitx5-mozc fcitx5-gtk fcitx5-qt fcitx5-configtool)   # languages: PT, EN, RU, JA
@@ -143,7 +148,7 @@ PKGS_DATA=(dbeaver postgresql mariadb-clients pgcli duckdb libreoffice-fresh
 AUR_DATA=(lazysql usql)       # TUI database browser; one SQL client for Postgres, MySQL, SQLite...
 UV_TOOLS_DATA=("harlequin[postgres,mysql]" mycli)   # terminal SQL IDE; MySQL client
 
-AUR_PKGS=(mpvpaper bibata-cursor-theme-bin waybar-git)
+AUR_PKGS=(mpvpaper bibata-cursor-theme-bin waybar-git gnome-network-displays)
 # Battery charge limit (Acer laptops only; on others, the install just warns and moves on)
 AUR_BATTERY=(acer-wmi-battery-dkms-git)
 
@@ -214,7 +219,7 @@ install_packages() {
     step "Updating the system and installing packages"
     sudo pacman -Syu --needed --noconfirm \
         "${PKGS_HYPR[@]}" "${PKGS_DESKTOP[@]}" "${PKGS_APPS[@]}" "${PKGS_AUDIO[@]}" "${PKGS_SYSTEM[@]}" \
-        "${PKGS_CAPTURE[@]}" "${PKGS_LOOK[@]}" "${PKGS_INPUT[@]}" "${PKGS_LOGIN[@]}" "${PKGS_BACKUP[@]}" "${PKGS_SHELL[@]}" "${PKGS_DEV[@]}" \
+        "${PKGS_CAPTURE[@]}" "${PKGS_LOOK[@]}" "${PKGS_INPUT[@]}" "${PKGS_LOGIN[@]}" "${PKGS_BACKUP[@]}" "${PKGS_CAST[@]}" "${PKGS_SHELL[@]}" "${PKGS_DEV[@]}" \
         "${GPU_PKGS[@]}" "${CPU_UCODE[@]}" "${PERSONAL_PKGS[@]}"
 }
 
@@ -231,6 +236,22 @@ install_aur() {
     for p in "${AUR_PKGS[@]}" "${PERSONAL_AUR[@]}"; do
         yay -S --needed --noconfirm "$p" || warn "Failed to install $p (continuing)"
     done
+}
+
+setup_cast_system() {
+    step "Cast to TV: firewall helper (open only while casting) and avahi (finds Chromecast TVs)"
+    sudo install -Dm755 "$REPO/system/usr/local/bin/hypr-cast-firewall" /usr/local/bin/hypr-cast-firewall
+    sudo install -Dm440 "$REPO/system/etc/sudoers.d/hypr-cast-firewall" /etc/sudoers.d/hypr-cast-firewall
+    sudo visudo -cf /etc/sudoers.d/hypr-cast-firewall
+    sudo systemctl enable --now avahi-daemon.service
+}
+
+# On an already installed machine: packages + system side of casting
+setup_cast() {
+    step "Cast to TV: packages"
+    sudo pacman -S --needed --noconfirm "${PKGS_CAST[@]}"
+    yay -S --needed --noconfirm gnome-network-displays
+    setup_cast_system
 }
 
 setup_faillock() {
@@ -306,6 +327,7 @@ setup_system() {
     setup_faillock
     setup_gpuprofile
     setup_limits
+    setup_cast_system
 
     step "External monitor brightness (DDC/CI): i2c-dev module"
     echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf >/dev/null
@@ -879,6 +901,7 @@ case "${1:-all}" in
     sddm)     need_user; setup_sddm ;;
     extras)   need_user; sudo_keepalive; setup_extras ;;
     data)     need_user; sudo_keepalive; setup_data ;;
+    cast)     need_user; sudo_keepalive; setup_cast ;;
     faillock) need_user; sudo_keepalive; setup_faillock ;;
     gpuprofile) need_user; sudo_keepalive; setup_gpuprofile ;;
     thermal)  need_user; sudo_keepalive; setup_thermal ;;

@@ -1,0 +1,34 @@
+#!/bin/sh
+# hypr-cast-firewall open|close — firewall ports for casting to a TV (scripts/cast.sh), only while it runs.
+# Run through sudo (/etc/sudoers.d/hypr-cast-firewall: only these two arguments). The rules are not saved:
+# a reboot or an nftables restart also removes them.
+#   Wi-Fi Direct interface (p2p-*): DHCP + DNS (this machine may be the group owner) and Miracast RTSP (7236)
+#   local subnet of the physical network cards: Miracast over the network (7236, 7250) and Chromecast, whose
+#   media server listens on a random port (32768-60999)
+PATH=/usr/bin:/usr/sbin
+TAG=hypr-cast
+nft list chain inet filter input >/dev/null 2>&1 || exit 0 # no firewall: nothing to open
+
+close() {
+    for h in $(nft -a list chain inet filter input | awk -v t="\"$TAG\"" 'index($0, t) { print $NF }'); do
+        nft delete rule inet filter input handle "$h"
+    done
+}
+add() { nft add rule inet filter input "$@" accept comment "\"$TAG\""; }
+
+case "$1" in
+open)
+    close
+    add iifname '"p2p-*"' udp dport '{ 53, 67 }'
+    add iifname '"p2p-*"' tcp dport 7236
+    for path in /sys/class/net/*; do
+        [ -e "$path/device" ] || continue # physical cards only: not the VPN, Docker or Tailscale
+        dev=${path##*/}
+        for net in $(ip -4 -o route show dev "$dev" proto kernel scope link | awk '{ print $1 }'); do
+            add iifname "\"$dev\"" ip saddr "$net" tcp dport '{ 7236, 7250, 32768-60999 }'
+        done
+    done
+    ;;
+close) close ;;
+*) echo "usage: $0 open|close" >&2; exit 2 ;;
+esac

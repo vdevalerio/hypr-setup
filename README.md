@@ -44,6 +44,7 @@ If you already have configs in your home, the script moves the ones that differ 
 | `./install.sh save` | Copies the **current** configs from your home into `dotfiles/` (use after customizing) |
 | `./install.sh sddm` | (Re)installs the login screen theme (asks for sudo) |
 | `./install.sh extras` | Firewall, zram, automatic maintenance, rollback snapshots, disk health, VPN, lid and battery limit (asks for sudo) |
+| `./install.sh cast` | Wireless screen on a TV: packages, firewall helper and avahi (see **Cast to a TV**; also part of the full install; asks for sudo) |
 | `./install.sh limits` | Desktop CPU priority and protected RAM, and a shared ceiling for Docker containers (see **Resource limits**; also part of the full install; asks for sudo) |
 | `./install.sh ssh` | Remote access over SSH: keys only, no root, firewall port with a per-source rate limit (asks for sudo; needs an authorized key first, see **Remote access**) |
 | `./install.sh ssh-key '<public key>'` | Authorizes a public key in `~/.ssh/authorized_keys` (no sudo) |
@@ -125,6 +126,7 @@ Tested on: Ryzen 7 7735HS + Radeon 680M + RTX 4050 (laptop), Hyprland 0.56.
 | SUPER + SHIFT + Space | Run command |
 | SUPER + Tab | Workspace overview (live thumbnails) |
 | SUPER + CTRL + T | To-do list (Rofi) |
+| SUPER + CTRL + P | Cast to a TV: second monitor or mirror |
 | ALT + Tab | Window list |
 | SUPER + E / B | Files (yazi) / browser |
 | SUPER + V | Clipboard history: every copy of the last 750 (text and images), also the clipboard button in the bar (Enter copies, Shift+Del removes, Alt+Del clears) |
@@ -403,6 +405,35 @@ to change), keyboard layout and suspend, reboot and shut down buttons.
   External monitors use **DDC/CI**: enable the "DDC/CI" option in the monitor's own menu. Test with
   `ddcutil detect`. Monitors that don't support it keep brightness on their own buttons.
 - Code: `~/.config/hypr/workspaces.lua`, `monitors.lua`, `scripts/displays.sh` and `scripts/brightness.sh`.
+
+## Cast to a TV (wireless second monitor)
+
+**SUPER + CTRL + P** (or control center → Tools → Cast to TV) puts a screen on a TV with no cable, over
+**Wi-Fi** with Miracast or Chromecast. Bluetooth can't do this: it hasn't the bandwidth for video (TVs use it for
+audio and remotes). Windows lists wireless displays under "Bluetooth & devices", which is why it looks like Bluetooth.
+
+Install once: `./install.sh cast` (also part of the full install).
+
+1. On the TV, turn on screen mirroring if it has a mode for it ("Screen Share", "Screen Mirroring", "Miracast").
+2. SUPER + CTRL + P and choose:
+   - **TV as second monitor** (right, left or above): creates a virtual 1080p/30 Hz monitor, `HYPR-TV`, with its
+     own workspaces. SUPER + SHIFT + O sends the focused window there, SUPER + O moves the focus.
+   - **Mirror a screen on the TV**: sends one of the screens you already have.
+3. In **Network Displays**, click the TV; in the share dialog pick the screen (`HYPR-TV` for the second monitor).
+4. For sound on the TV, pick the **Network-Displays** output in the audio mixer.
+5. Close the window to stop (or "Stop casting" in the menu): the virtual monitor disappears and its windows
+   move back.
+
+- **Needs a TV with Miracast or Chromecast.** AirPlay-only TVs don't work. Expect some delay: fine for slides,
+  video and reference windows, not for games.
+- **Firewall:** the casting ports are open **only while casting** (`/usr/local/bin/hypr-cast-firewall`,
+  allowed by a sudoers rule with just `open`/`close`): Miracast on the Wi-Fi Direct interface, and on the local
+  subnet Miracast (7236, 7250) and the random port Chromecast fetches the video from (32768–60999). Don't cast
+  on a network you don't trust. `./install.sh cast` also enables `avahi-daemon` (finds Chromecast TVs and
+  announces this machine's name on the local network).
+- TV not listed? Chromecast TVs must be on the same network; for Miracast keep the TV on its mirroring screen.
+  Details: `G_MESSAGES_DEBUG=all gnome-network-displays` (run it while the menu's session is closed; the
+  firewall ports then need `sudo hypr-cast-firewall open`, and `close` afterwards).
 
 ## Bar and control center
 

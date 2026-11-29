@@ -91,6 +91,7 @@ and `SUPER + ALT + SHIFT + Tab` cycle the tabs forward and back.
 | `SUPER + ALT + R` | Start / stop screen recording |
 | `SUPER + ALT + SHIFT + R` | Record a region |
 | `SUPER + CTRL + S` | OCR: copy text from a screen area |
+| `SUPER + CTRL + P` | Cast to a TV: second monitor or mirror |
 
 ## Session
 

@@ -84,6 +84,7 @@ bind("switch:off:Lid Switch", hl.dsp.exec_cmd(scripts .. "lid.sh open"),  "Lid o
 bind(M("ALT + R"),         hl.dsp.exec_cmd(scripts .. "record.sh toggle"), "Record screen (start/stop)")
 bind(M("ALT + SHIFT + R"), hl.dsp.exec_cmd(scripts .. "record.sh region"), "Record a region (start/stop)")
 bind(M("CTRL + S"),        hl.dsp.exec_cmd(scripts .. "ocr.sh"),           "Copy text from screen area (OCR)")
+bind(M("CTRL + P"),      hl.dsp.exec_cmd("pkill -x rofi || " .. scripts .. "cast.sh"), "Cast to TV (second monitor or mirror)")
 
 -- ── Screenshots ─────────────────────────────────────────────
 bind("Print",            hl.dsp.exec_cmd(scripts .. "screenshot.sh region"), "Screenshot: region")

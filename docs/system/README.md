@@ -55,6 +55,12 @@ the installer safely.
 Everything long-running is wrapped in `scripts/igpu.sh` so only Hyprland holds
 the NVIDIA device and the dGPU can sleep. Use `prime-run` for games that need it.
 
+## Casting to a TV
+
+`./install.sh cast` installs `gnome-network-displays` and its codecs, the root helper
+`/usr/local/bin/hypr-cast-firewall` (with its sudoers rule) and enables `avahi-daemon`. The helper adds the
+firewall rules only while `cast.sh` runs and removes them afterwards.
+
 ## Resource limits
 
 Heavy processes are throttled, never killed.

@@ -271,6 +271,7 @@ tools_menu() {
     add "󰑋" "Record screen"       "SUPER+ALT+R"      "sleep 0.3; $S/record.sh screen"
     add "󰑋" "Record screen + mic" ""                 "sleep 0.3; $S/record.sh screen mic"
     add "󰑋" "Record region"       "SUPER+ALT+SHIFT+R" "sleep 0.3; $S/record.sh region"
+    add "󰐯" "Cast to TV"          "SUPER+CTRL+P"     "sleep 0.3; setsid -f $S/cast.sh"
     add "󰊄" "Copy text (OCR)"     "SUPER+CTRL+S"     "sleep 0.3; $S/ocr.sh"
     add "󰊄" "Copy text: 日本語"    "Japanese"         "sleep 0.3; $S/ocr.sh jpn"
     add "󰊄" "Copy text: Русский"  "Russian"          "sleep 0.3; $S/ocr.sh rus"
