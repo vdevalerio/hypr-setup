@@ -159,8 +159,10 @@ Tested on: Ryzen 7 7735HS + Radeon 680M + RTX 4050 (laptop), Hyprland 0.56.
   Before upgrading it takes a rollback snapshot (below). When updates are pending, `󰚰 N` shows on the
   bar (checked every 30 minutes; click to update; hover for the list).
 - **Backup:** restic, encrypted and incremental, to **Google Drive** (`Backups/` folder), every day
-  (or as soon as you power on, if it missed the time). It copies Documents, Projects, Desktop, Pictures, Music, SSH keys,
-  GPG and the keyring, excluding `node_modules`, `.venv` and caches. Keeps 7 daily, 4 weekly and 6 monthly.
+  (or as soon as you power on, if it missed the time). It copies SSH keys, GPG, the keyring,
+  the KeePassXC config, the to-do list, the private settings (`~/.config/hypr-setup`) and the folders in
+  `BACKUP_EXTRA_PATHS`, excluding `node_modules`, `.venv` and caches. Nothing in `~/Projects` is copied:
+  code is only as safe as what you commit and push. Keeps 7 daily, 4 weekly and 6 monthly.
   - First time: `backup setup` (authorizes Drive in the browser and creates the password), then
     `backup drive-client`: registers **your own** Google credential (step by step in the command itself).
     The shared rclone credential is being deprecated and gives a "Quota exceeded" error.
@@ -186,8 +188,7 @@ Tested on: Ryzen 7 7735HS + Radeon 680M + RTX 4050 (laptop), Hyprland 0.56.
 - **Before every update** pacman saves the package list (with versions) and a copy of `/etc` in
   `/var/backups/hypr-setup/` (the last 10). To roll a package back: `sudo pacman -U
   /var/cache/pacman/pkg/<package>-<version>...`.
-- **Rollback snapshots:** Timeshift (rsync mode, since the disk is ext4) copies `/` — not `/home`, which
-  `backup` covers — to `/timeshift` before every `update`; the last 5 are kept. Hard links make all but the
+- **Rollback snapshots:** Timeshift (rsync mode, since the disk is ext4) copies `/` (not `/home`) to `/timeshift` before every `update`; the last 5 are kept. Hard links make all but the
   first one fast and small. A copy of `/boot` (a separate partition) travels inside each snapshot.
   - `sudo hypr-setup-rollback create` (now) · `list` · `restore [name]` (asks to confirm, restores `/` and
     `/boot`, then reboot). If the system doesn't boot at all, boot a live USB, mount the root

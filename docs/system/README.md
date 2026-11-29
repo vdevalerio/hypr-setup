@@ -29,6 +29,10 @@ then rebuilds what is needed. The bar shows pending updates.
 
 ## Backup
 
+Keys, keyring, KeePassXC config, to-do list, private settings
+(`~/.config/hypr-setup`) and the `BACKUP_EXTRA_PATHS` folders go to Google Drive.
+Nothing in `~/Projects` is copied: push your code.
+
 ```sh
 backup setup           # first time: authorize Google Drive, create the repo
 backup run             # backup now (a daily timer also runs it)

@@ -344,7 +344,7 @@ setup_extras() {
     sudo install -Dm755 "$REPO/system/usr/local/bin/hypr-setup-rollback" /usr/local/bin/hypr-setup-rollback
     sudo install -d /etc/timeshift
     sed "s/@ROOT_UUID@/$(findmnt -no UUID /)/" "$REPO/system/etc/timeshift/timeshift.json" | sudo tee /etc/timeshift/timeshift.json >/dev/null
-    info "Snapshots live in /timeshift on the root partition (/home is not included: backup.sh covers it)."
+    info "Snapshots live in /timeshift on the root partition (/home is not included)."
     info "Create one now: sudo hypr-setup-rollback create · restore: sudo hypr-setup-rollback restore"
 
     step "Disk health: SMART summary every 6 h (warnings come from health-watch.sh)"

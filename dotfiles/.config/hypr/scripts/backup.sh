@@ -12,10 +12,12 @@
 # keep a copy in KeePassXC. Keeps 7 daily, 4 weekly and 6 monthly.
 export RESTIC_REPOSITORY="rclone:gdrive:Backups/restic-$(uname -n)" # uname: the hostname command isn't always installed
 export RESTIC_PASSWORD_FILE="$HOME/.config/restic/password"
+export RCLONE_DRIVE_USE_TRASH=false # what restic prunes is deleted: in the Drive trash it still uses quota
 STATUS=~/.cache/backup-last
 
-PATHS=(~/.ssh ~/.gnupg ~/.local/share/keyrings ~/.config/keepassxc ~/.local/share/todo ~/Projects/Personal/hypr-setup)
-# Private extras (work folders...): BACKUP_EXTRA_PATHS in ~/.config/hypr-setup/private.env
+# Nothing from ~/Projects: code lives in its git remotes. ~/.config/hypr-setup holds the private settings (not in git)
+PATHS=(~/.ssh ~/.gnupg ~/.local/share/keyrings ~/.config/keepassxc ~/.local/share/todo ~/.config/hypr-setup)
+# Private extras: BACKUP_EXTRA_PATHS in ~/.config/hypr-setup/private.env
 [ -r ~/.config/hypr-setup/private.env ] && . ~/.config/hypr-setup/private.env && PATHS+=("${BACKUP_EXTRA_PATHS[@]}")
 EXCLUDES=(node_modules .venv venv __pycache__ .mypy_cache .ruff_cache .pytest_cache .ipynb_checkpoints
   .cache target dist build '*.iso' '*.tmp')
@@ -84,7 +86,7 @@ run() {
   for e in "${EXCLUDES[@]}"; do ex+=(--exclude "$e"); done
   mapfile -t paths < <(existing)
   if nice -n 10 restic backup --tag auto --one-file-system "${ex[@]}" "${paths[@]}" &&
-    restic forget --tag auto --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune; then
+    restic forget --tag auto --group-by host,tags --keep-daily 7 --keep-weekly 4 --keep-monthly 6 --prune; then
     echo "ok $(date '+%Y-%m-%d %H:%M')" >"$STATUS"
     [ "${1:-}" = --quiet ] || notify-send -a backup "Backup done" "Saved to Google Drive"
   else
