@@ -58,6 +58,17 @@
     ]
   },
   "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$HOME/.claude/hooks/capped-guard.mjs\""
+          }
+        ]
+      }
+    ],
     "PostToolUseFailure": [
       {
         "hooks": [

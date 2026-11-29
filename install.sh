@@ -14,6 +14,7 @@
 # │  ./install.sh boot       GRUB theme + Plymouth splash for the theme  │
 # │  ./install.sh gpuprofile GPU side of the power profile (sudoers helper)│
 # │  ./install.sh thermal    Acer Nitro fan sensors + thermal profile     │
+# │  ./install.sh limits     CPU/RAM limits: desktop priority + Docker    │
 # │  ./install.sh faillock   login attempt limit (10 tries, 10 min lock)   │
 # │  ./install.sh claude     Claude Code: status line + settings merge    │
 # │  ./install.sh tts        natural voices (Piper) for Foliate & co.    │
@@ -83,6 +84,9 @@ MANAGED=(
     .local/bin/foliate-sentences
     .local/bin/game
     .local/bin/todo
+    .local/bin/capped
+    .config/systemd/user/app.slice.d
+    .config/systemd/user/tmux-spawn-.scope.d
     .local/bin/transcribe
     .config/gamemode.ini
     .local/share/piper-speechd
@@ -95,13 +99,15 @@ MANAGED=(
     .config/mimeapps.list
     .claude/statusline.sh
     .claude/hooks/friction-log.mjs
+    .claude/hooks/capped-guard.mjs
+    .claude/rules/heavy-commands.md
     .claude/skills/forge-skills
     .claude/skills/retro
 )
 # Default wallpapers: only copied at install time (if missing). Your own wallpapers, profile
 # picture and other personal files are not part of the package.
 DEFAULT_WALLS=(Pictures/Wallpapers/aurora.mp4 Pictures/Wallpapers/catppuccin-mountains.png)
-SAVE_EXCLUDE=(.config/tmux/plugins .config/hypr/wallpaper.png.config/hypr/themes/__pycache__ .config/fcitx5/conf/cached_layouts .config/nvim/spell/en.utf-8.add.spl .config/nvim/spell/pt.utf-8.add.spl .config/nvim/spell/tech.utf-8.add.spl)
+SAVE_EXCLUDE=(.config/tmux/plugins .config/hypr/wallpaper.png .config/hypr/themes/__pycache__ .config/fcitx5/conf/cached_layouts .config/nvim/spell/en.utf-8.add.spl .config/nvim/spell/pt.utf-8.add.spl .config/nvim/spell/tech.utf-8.add.spl)
 
 # ── Packages (official repositories) ─────────────────────────────────────
 PKGS_HYPR=(hyprland hyprlock hypridle quickshell qt6-multimedia qt6-multimedia-ffmpeg hyprpolkitagent hyprpicker hyprsunset hyprland-guiutils hyprshutdown
@@ -251,6 +257,34 @@ setup_thermal() {
     ls /sys/class/platform-profile/ || true
 }
 
+# Keeps heavy programs from freezing the machine (no process is killed): the login session
+# (compositor) gets CPU priority and protected RAM, and Docker containers share a ceiling.
+# The ceiling of the user's apps is a user unit, deployed with the dotfiles (app.slice.d).
+setup_limits() {
+    step "Resource limits: desktop priority and Docker ceiling"
+    local src="$REPO/system/etc/systemd/system" f
+    for f in 'session-.scope.d' 'user-.slice.d' 'user.slice.d'; do
+        sudo install -Dm644 "$src/$f/50-hypr-setup.conf" "/etc/systemd/system/$f/50-hypr-setup.conf"
+    done
+    sudo install -Dm644 "$src/containers.slice" /etc/systemd/system/containers.slice
+    if command -v docker >/dev/null; then
+        local json=/etc/docker/daemon.json tmp
+        tmp=$(mktemp)
+        if { sudo cat "$json" 2>/dev/null || echo '{}'; } | jq '. + {"cgroup-parent": "containers.slice"}' > "$tmp"; then
+            if ! sudo cmp -s "$tmp" "$json"; then
+                sudo install -Dm644 "$tmp" "$json"
+                warn "Docker must be restarted for the container ceiling: sudo systemctl restart docker (stops running containers)"
+            fi
+        else
+            warn "$json is not valid JSON: add \"cgroup-parent\": \"containers.slice\" by hand"
+        fi
+        rm -f "$tmp"
+    fi
+    sudo systemctl daemon-reload
+    systemctl --user daemon-reload 2>/dev/null || true
+    info "Desktop priority applies from the next login"
+}
+
 setup_system() {
     if [[ -n $IGPU_ID && -n $NV_ID ]]; then
         step "Hybrid GPU: links /dev/dri/igpu e /dev/dri/dgpu"
@@ -271,6 +305,7 @@ setup_system() {
 
     setup_faillock
     setup_gpuprofile
+    setup_limits
 
     step "External monitor brightness (DDC/CI): i2c-dev module"
     echo i2c-dev | sudo tee /etc/modules-load.d/i2c-dev.conf >/dev/null
@@ -487,6 +522,8 @@ setup_claude() {
     command -v jq >/dev/null || sudo pacman -S --needed --noconfirm jq
     install -Dm755 "$DOTS/.claude/statusline.sh" "$HOME/.claude/statusline.sh"
     install -Dm755 "$DOTS/.claude/hooks/friction-log.mjs" "$HOME/.claude/hooks/friction-log.mjs"
+    install -Dm755 "$DOTS/.claude/hooks/capped-guard.mjs" "$HOME/.claude/hooks/capped-guard.mjs"
+    install -Dm644 "$DOTS/.claude/rules/heavy-commands.md" "$HOME/.claude/rules/heavy-commands.md"
     mkdir -p "$HOME/.claude/skills" && cp -r "$DOTS/.claude/skills/." "$HOME/.claude/skills/"
     local cur="$HOME/.claude/settings.json" tmp
     [[ -s $cur ]] || echo '{}' > "$cur"
@@ -814,7 +851,7 @@ wipe_system() {
     info "Running detached; this session ends soon and the machine reboots. Log: /root/hypr-setup-wipe.log"
 }
 
-usage() { sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,/^# ╰/p' "$0" | sed 's/^# \{0,1\}//'; }
 
 # ── Main ───────────────────────────────────────────────────────────────
 case "${1:-all}" in
@@ -845,6 +882,7 @@ case "${1:-all}" in
     faillock) need_user; sudo_keepalive; setup_faillock ;;
     gpuprofile) need_user; sudo_keepalive; setup_gpuprofile ;;
     thermal)  need_user; sudo_keepalive; setup_thermal ;;
+    limits)   need_user; sudo_keepalive; setup_limits ;;
     boot)     need_user; sudo_keepalive; setup_boot ;;
     claude)   need_user; setup_claude ;;
     tts)      need_user; setup_tts ;;

@@ -30,6 +30,7 @@ Run any of them from a terminal; most take a sub-command.
 | `voice.sh` | Piper text-to-speech voices |
 | `sysmon.sh`, `media.sh`, `claude-usage.py` | Data for the bar islands |
 | `bar.sh` | Supervisor that keeps Waybar running |
+| `app.sh` | Start a program in `app.slice` (CPU/RAM limits), apart from the compositor; use it for anything heavy launched by Hyprland, Waybar or a script ([limits](../system/README.md#resource-limits)) |
 | `igpu.sh` | Run a program on the integrated GPU only |
 | `sddm-sync.sh` | Mirror lock-screen look into the login screen |
 

@@ -1,0 +1,9 @@
+# Shared ceiling for all Docker containers ("cgroup-parent" in /etc/docker/daemon.json).
+# Nothing is killed: above MemoryHigh the containers are slowed down and pushed to swap.
+[Unit]
+Description=Docker containers (CPU and memory ceiling)
+Before=slices.target
+
+[Slice]
+CPUQuota=800%
+MemoryHigh=5G

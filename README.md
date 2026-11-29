@@ -44,6 +44,7 @@ If you already have configs in your home, the script moves the ones that differ 
 | `./install.sh save` | Copies the **current** configs from your home into `dotfiles/` (use after customizing) |
 | `./install.sh sddm` | (Re)installs the login screen theme (asks for sudo) |
 | `./install.sh extras` | Firewall, zram, automatic maintenance, rollback snapshots, disk health, VPN, lid and battery limit (asks for sudo) |
+| `./install.sh limits` | Desktop CPU priority and protected RAM, and a shared ceiling for Docker containers (see **Resource limits**; also part of the full install; asks for sudo) |
 | `./install.sh ssh` | Remote access over SSH: keys only, no root, firewall port with a per-source rate limit (asks for sudo; needs an authorized key first, see **Remote access**) |
 | `./install.sh ssh-key '<public key>'` | Authorizes a public key in `~/.ssh/authorized_keys` (no sudo) |
 | `./install.sh whisper` | Local speech-to-text: `transcribe audio.ogg` (Whisper large-v3 via faster-whisper, NVIDIA GPU or CPU; ~3 GB model + 2.6 GB venv; see **Transcription**) |
@@ -412,7 +413,8 @@ The **monitoring** island shows CPU usage, the usage of the busiest GPU, CPU tem
 the `/` disk. Each item turns yellow or red under load or heat. The tooltip gives the details of each
 card (usage, temperature, VRAM, power draw) and of all sensors, and clicking opens **btop**. The NVIDIA GPU
 is only queried if it is already awake, so the reading doesn't pull the card out of power-saving mode. Script:
-`~/.config/hypr/scripts/sysmon.sh` (`gpu`, `temp`, `top`).
+`~/.config/hypr/scripts/sysmon.sh` (`gpu`, `temp`, `pressure`, `top`). A memory-pressure warning appears there
+only while programs are stalling for RAM (see **Resource limits**).
 
 The `󰒓` button (or **SUPER + A**) opens the **control center**, a panel below the bar with:
 
@@ -430,6 +432,29 @@ night light, a power profile other than *balanced*, Bluetooth connected), its ic
 next to the `󰒓` on the bar.
 
 Script: `~/.config/hypr/scripts/controlcenter.sh` (`status`, or the name of a submenu to open it directly).
+
+## Resource limits
+
+So a heavy build, test run or container can't freeze the machine. **Nothing is killed**: processes over
+a limit are slowed down (CPU) or pushed to swap (RAM).
+
+| Group | Limit |
+|---|---|
+| All apps (terminals, tmux panes, apps opened by shortcut or the launcher) | 14 of 16 threads, soft RAM ceiling of 11 GB (`~/.config/systemd/user/app.slice.d/`) |
+| All Docker containers together | 8 threads, soft RAM ceiling of 5 GB (`containers.slice`) |
+| Desktop (Hyprland, bar, daemons) | 5× the CPU weight of the apps when they compete, 2 GB of RAM protected |
+
+- **`capped <command>`** runs one heavy task with a tighter limit (default 8 threads, 6 GB):
+  `capped npm run build`, `capped -c 4 -m 3G cargo build`. `capped -s` limits the current shell and
+  everything it starts next. Claude Code uses it for heavy commands (see **Claude Code**).
+- When programs stall waiting for RAM, the bar shows `󰀦 RAM N%` next to the memory usage (yellow from
+  10%, red from 30%); hover for the largest processes, click for btop.
+- Setup: `./install.sh limits`, then `sudo systemctl restart docker` (**stops the running containers**)
+  and log out and back in, so terminals and the tmux server that are already open move under the limits.
+- Change the numbers in those files (they are sized for 16 threads / 16 GB), then
+  `systemctl --user daemon-reload`, or `./install.sh limits` for the system ones.
+- Limits of this approach: a memory leak still fills the swap and then the kernel kills something;
+  an app held at its ceiling gets slow; the GPU is not limited.
 
 ## Fonts, window gaps and scale
 
@@ -622,6 +647,7 @@ hypr-setup/
 - **Model `opusplan`**: Opus while in plan mode (Shift+Tab), Sonnet for execution. Subagents default to Sonnet.
 - **Context hygiene**: auto-compact at 70% of a 300k window; Bash output capped at 20k chars, MCP output at 10k tokens.
 - **Status line**: model · context bar (green/yellow/red) · session cost · 5-hour plan usage · dir · branch. `/clear` before the bar turns red.
+- **Heavy commands are limited**: a rule (`~/.claude/rules/heavy-commands.md`) makes Claude start builds, tests, installs and encodes with `capped -s` (the command's shell moves into the limited group, see **Resource limits**; `cd`, pipes and heredocs keep working). If it forgets, the `PreToolUse` hook `capped-guard.mjs` refuses the command and asks for the prefix; it never rewrites or approves commands. The list of what counts as heavy is at the top of the hook.
 - **Fewer prompts**: read-only commands (git status/diff/log, rg, ls, hyprctl queries…) are pre-approved.
 - **Waybar chip** (monitor island, 󰚩): session (clock icon, 5h) and weekly (calendar icon) plan usage while a session is open, otherwise today's tokens; the tooltip adds when each limit resets (the weekly one shows the day) plus today / 7 days by model. Click for the `ccusage` report. In the terminal: `ccu daily`, `ccu blocks --active`.
 

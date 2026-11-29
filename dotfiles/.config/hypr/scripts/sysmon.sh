@@ -2,6 +2,7 @@
 # Waybar monitoring island: GPU and temperatures (CPU, memory and disk use the native modules).
 #   sysmon.sh gpu    (continuous) usage of the busiest GPU; tooltip with each card (usage, temperature, VRAM, power draw)
 #   sysmon.sh temp   CPU temperature; tooltip with all sensors
+#   sysmon.sh pressure  memory-pressure warning (empty while there is no pressure)
 #   sysmon.sh top    opens btop in a floating window
 # NVIDIA is only queried if it is already awake (D0): nvidia-smi would take the card out of
 # power-saving mode (RTD3) on every reading.
@@ -111,8 +112,23 @@ temp)
         [[ -n $pf ]] && tip+="\n<b>Thermal profile</b>  $pf"
     fi
     json "${t}°" "$(printf '%b' "$tip\n\nClick: btop")" "$(klass "$t" $WARN $CRIT)" "$t" ;;
+pressure)   # hidden unless programs are stalling for lack of RAM (kernel PSI, % of the last 10 s)
+    read -r _ avg _ < /proc/pressure/memory
+    p=${avg#avg10=}; p=${p%.*}
+    if (( p < 10 )); then json "" "" hidden 0; exit; fi
+    tip="<b>Memory pressure</b>  $p% of the time waiting for RAM"
+    cg=/sys/fs/cgroup/user.slice/user-$UID.slice/user@$UID.service/app.slice
+    if [[ -r $cg/memory.current ]]; then
+        tip+="\nApps: $(numfmt --to=iec "$(<"$cg/memory.current")") of $(numfmt --to=iec "$(<"$cg/memory.high")" 2>/dev/null || echo "no limit")"
+    fi
+    tip+="\n\nLargest processes:"
+    while read -r rss comm; do
+        comm=${comm//&/&amp;}; comm=${comm//</&lt;}
+        tip+="\n$(numfmt --to=iec $((rss * 1024)))  ${comm//\\/}"
+    done < <(ps -eo rss=,comm= --sort=-rss | head -5)
+    json "$(printf '\U000F0026') RAM $p%" "$(printf '%b' "$tip\n\nClick: btop")" "$(klass "$p" 10 30)" "$p" ;;
 top)
     pgrep -x btop >/dev/null && exec hyprctl dispatch 'hl.dsp.focus({ window = "class:btop-float" })'
-    exec kitty --class btop-float -e btop ;;   # size: btop-size rule (rules.lua)
-*)  sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+    exec "$(dirname "$0")/app.sh" kitty --class btop-float -e btop ;;   # size: btop-size rule (rules.lua)
+*)  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

@@ -14,6 +14,7 @@
 | `./install.sh data` | SQL / Docker profile and the tools that make their output readable (lazydocker, dive, fx, csvlens…) |
 | `./install.sh ssh-key '<pubkey>'` | Authorize a public key for remote login (no sudo) |
 | `./install.sh ssh` | Key-only sshd (root and passwords off, `AllowUsers`, rate limit in nftables) (sudo); then forward the router port to this PC |
+| `./install.sh limits` | Desktop priority and Docker ceiling (sudo); see Resource limits |
 | `./install.sh tts` | Piper natural voices |
 | `./install.sh gaming` | Steam, GameMode, MangoHud |
 | `./install.sh claude` | Claude Code settings and status line |
@@ -53,6 +54,34 @@ the installer safely.
 
 Everything long-running is wrapped in `scripts/igpu.sh` so only Hyprland holds
 the NVIDIA device and the dGPU can sleep. Use `prime-run` for games that need it.
+
+## Resource limits
+
+Heavy processes are throttled, never killed.
+
+| Where | What |
+| --- | --- |
+| `~/.config/systemd/user/app.slice.d/` | All apps: `CPUQuota=1400%`, `MemoryHigh=11G` |
+| `~/.config/systemd/user/tmux-spawn-.scope.d/` | Puts tmux panes in `app.slice` |
+| `system/etc/systemd/system/containers.slice` | Docker containers: `CPUQuota=800%`, `MemoryHigh=5G` (`cgroup-parent` in `/etc/docker/daemon.json`) |
+| `system/etc/systemd/system/session-.scope.d/` | Desktop: `CPUWeight=500`, `MemoryLow=2G` (parents `user.slice` and `user-.slice` carry the `MemoryLow` too) |
+
+`capped [-c threads] [-m memory] <command>` limits a single task further
+(default 8 threads, 6G). `capped -s` limits the calling shell instead; Claude
+Code uses it for heavy commands (rule `~/.claude/rules/heavy-commands.md`,
+enforced by the `PreToolUse` hook `~/.claude/hooks/capped-guard.mjs`; `./install.sh claude`).
+
+After `./install.sh limits`: `sudo systemctl restart docker` (stops running
+containers) and log out and in.
+
+Check:
+
+```sh
+cat /proc/self/cgroup                       # a terminal must be under app.slice
+systemctl --user show app.slice -p MemoryHigh -p CPUQuotaPerSecUSec
+docker info -f '{{.CgroupDriver}}'; systemctl status containers.slice
+systemd-cgtop
+```
 
 ## Repo workflow
 

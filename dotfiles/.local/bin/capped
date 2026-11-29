@@ -1,0 +1,39 @@
+#!/bin/sh
+# Runs a heavy command with its own CPU and memory ceiling (nothing is killed, it just gets slower).
+#   capped [-c THREADS] [-m MEMORY] <command> [args...]      capped npm run build
+#                                                           capped -c 4 -m 3G cargo build
+#   capped [-c ...] [-m ...] -s    puts the CALLING shell (and everything it starts next) under the ceiling
+threads=8 memory=6G
+self=
+usage() { echo "usage: capped [-c threads] [-m memory, e.g. 3G] <command> [args...] | -s" >&2; exit 1; }
+while getopts c:m:sh opt; do
+    case $opt in
+        c) threads=$OPTARG ;;
+        m) memory=$OPTARG ;;
+        s) self=1 ;;
+        *) usage ;;
+    esac
+done
+shift $((OPTIND - 1))
+case $threads in '' | *[!0-9]*) usage ;; esac
+
+if [ -n "$self" ]; then
+    # a running process can't use systemd-run: ask the user manager to adopt the parent shell
+    [ $# -eq 0 ] || usage
+    bytes=$(numfmt --from=iec "$memory") || usage
+    unit="capped-$PPID-$$.scope"
+    busctl --user --quiet call org.freedesktop.systemd1 /org/freedesktop/systemd1 \
+        org.freedesktop.systemd1.Manager StartTransientUnit 'ssa(sv)a(sa(sv))' "$unit" fail 6 \
+        PIDs au 1 "$PPID" Slice s app.slice CPUQuotaPerSecUSec t "$((threads * 1000000))" \
+        MemoryHigh t "$bytes" CPUWeight t 50 CollectMode s inactive-or-failed 0 || exit
+    # the move is asynchronous: wait (up to 1 s) so the next command starts inside
+    tries=0
+    while ! grep -q "$unit" "/proc/$PPID/cgroup" 2>/dev/null && [ "$tries" -lt 50 ]; do
+        sleep 0.02
+        tries=$((tries + 1))
+    done
+    exit 0
+fi
+[ $# -gt 0 ] || usage
+exec systemd-run --user --scope --quiet --collect --expand-environment=no --slice=app.slice \
+    -p CPUQuota="$((threads * 100))%" -p MemoryHigh="$memory" -p CPUWeight=50 -- "$@"

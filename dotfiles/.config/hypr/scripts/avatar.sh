@@ -67,7 +67,7 @@ pick() {
 
 browse() {
     local out; out=$(mktemp)
-    kitty --class yazi -e yazi --chooser-file="$out" ~/Pictures
+    "$HOME/.config/hypr/scripts/app.sh" kitty --class yazi -e yazi --chooser-file="$out" ~/Pictures
     [ -s "$out" ] && set_face "$(head -1 "$out")"
     rm -f "$out"
 }

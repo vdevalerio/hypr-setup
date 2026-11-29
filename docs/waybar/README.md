@@ -24,6 +24,7 @@ style in `style.css`; `colors.css` and `font.css` are generated. It runs under
 | To-do | Hover for the tasks · click opens the to-do menu ([todo](../todo/README.md)) |
 | Clock | Hover for the calendar |
 | CPU / memory / disk | Click opens the system monitor (`sysmon.sh top`) |
+| `󰀦 RAM N%` | Only shown while programs stall for lack of RAM; hover for the largest processes, click opens btop ([limits](../system/README.md#resource-limits)) |
 
 `SUPER + SHIFT + B` hides/shows the bar.
 

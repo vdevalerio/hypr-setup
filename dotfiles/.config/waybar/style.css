@@ -50,7 +50,7 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 
 /* Items inside the islands: chip with hover */
 #custom-launcher, #workspaces, #submap,
-#cpu, #custom-gpu, #custom-temp, #memory, #disk, #custom-claude,
+#cpu, #custom-gpu, #custom-temp, #memory, #custom-pressure, #disk, #custom-claude,
 #custom-tray-toggle, #tray,
 #custom-clipboard, #custom-todo, #custom-updates, #custom-vpn, #pulseaudio, #battery,
 #custom-recording, #custom-notification, #custom-control, #custom-power {
@@ -62,7 +62,7 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 }
 
 #custom-launcher:hover, #custom-tray-toggle:hover,
-#cpu:hover, #custom-gpu:hover, #custom-temp:hover, #memory:hover, #disk:hover, #custom-claude:hover,
+#cpu:hover, #custom-gpu:hover, #custom-temp:hover, #memory:hover, #custom-pressure:hover, #disk:hover, #custom-claude:hover,
 #custom-clipboard:hover, #custom-todo:hover, #custom-updates:hover, #custom-vpn:hover, #pulseaudio:hover, #battery:hover, #window:hover,
 #custom-notification:hover, #custom-control:hover, #custom-power:hover,
 #clock:hover, #custom-media:hover {
@@ -128,10 +128,10 @@ window#waybar.empty #window { background: transparent; border-color: transparent
 #memory     { color: @blue; }
 #disk       { color: @lavender; }
 #custom-claude { color: @peach; }
-#cpu.warning, #custom-gpu.warning, #custom-temp.warning, #memory.warning, #disk.warning, #custom-claude.warning { color: @yellow; }
-#cpu.critical, #custom-gpu.critical, #custom-temp.critical, #memory.critical, #disk.critical, #custom-claude.critical { color: @red; }
+#cpu.warning, #custom-gpu.warning, #custom-temp.warning, #memory.warning, #custom-pressure.warning, #disk.warning, #custom-claude.warning { color: @yellow; }
+#cpu.critical, #custom-gpu.critical, #custom-temp.critical, #memory.critical, #custom-pressure.critical, #disk.critical, #custom-claude.critical { color: @red; }
 #custom-temp.critical { animation: rec 1s steps(10) infinite alternate; }
-#custom-gpu.hidden { padding: 0; margin: 0; }
+#custom-gpu.hidden, #custom-pressure.hidden { padding: 0; margin: 0; }
 
 #custom-tray-toggle { color: @overlay1; }
 #tray > .passive { -gtk-icon-effect: dim; }

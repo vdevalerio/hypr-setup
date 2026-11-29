@@ -20,6 +20,7 @@ Nothing to run by hand:
   windows, directories and what was on the screen.
 - The plugins (tmux-resurrect, tmux-continuum) are cloned into
   `~/.config/tmux/plugins/` by `./install.sh dotfiles` and are not part of the repo.
+- Panes run in `app.slice`, so the [resource limits](../system/README.md#resource-limits) apply to them.
 - To stop auto-restore, set `@continuum-restore` to `off` in `tmux.conf`.
 
 ## Prefix

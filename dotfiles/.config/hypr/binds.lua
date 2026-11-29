@@ -5,10 +5,11 @@
 
 local mainMod = "SUPER"
 
-local terminal    = "kitty"
-local fileManager = "kitty --class yazi -e yazi"
-local browser     = "brave"
 local scripts     = "~/.config/hypr/scripts/"
+-- app.sh puts them in app.slice (CPU/RAM limits), apart from the compositor
+local terminal    = scripts .. "app.sh kitty"
+local fileManager = scripts .. "app.sh kitty --class yazi -e yazi"
+local browser     = scripts .. "app.sh brave"
 
 local function bind(keys, dispatcher, desc, opts)
     opts = opts or {}
@@ -21,9 +22,9 @@ local function M(keys) return mainMod .. " + " .. keys end
 
 -- ── Applications ─────────────────────────────────────────────
 bind(M("Return"),        hl.dsp.exec_cmd(terminal),                      "Open terminal")
-bind(M("Space"),         hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"), "App launcher")
-bind(M("D"),             hl.dsp.exec_cmd("pkill -x rofi || rofi -show drun"), "App launcher")
-bind(M("SHIFT + Space"), hl.dsp.exec_cmd("pkill -x rofi || rofi -show run"),  "Run command")
+bind(M("Space"),         hl.dsp.exec_cmd("pkill -x rofi || " .. scripts .. "app.sh rofi -show drun"), "App launcher")
+bind(M("D"),             hl.dsp.exec_cmd("pkill -x rofi || " .. scripts .. "app.sh rofi -show drun"), "App launcher")
+bind(M("SHIFT + Space"), hl.dsp.exec_cmd("pkill -x rofi || " .. scripts .. "app.sh rofi -show run"),  "Run command")
 bind("ALT + Tab",        hl.dsp.exec_cmd("pkill -x rofi || rofi -show window"), "Switch window (list)")
 bind(M("Tab"),           hl.dsp.exec_cmd("~/.config/hypr/scripts/overview.sh"), "Workspace overview")
 bind(M("CTRL + T"),      hl.dsp.exec_cmd("pkill -x rofi || ~/.config/hypr/scripts/todo.sh menu"), "To-do list")

@@ -46,7 +46,7 @@ stop() {
     action=$(notify-send -a recorder -A "open=Open" -A "folder=Show in folder" "Recording saved" "$(basename "$file")")
     case "$action" in
         open)   xdg-open "$file" ;;
-        folder) kitty --class yazi -e yazi "$file" ;;
+        folder) "$HOME/.config/hypr/scripts/app.sh" kitty --class yazi -e yazi "$file" ;;
     esac
 }
 

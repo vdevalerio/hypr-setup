@@ -28,6 +28,6 @@ status)
             '{text: $t, tooltip: $tt, class: $c}'
     fi ;;
 run)
-    kitty --class btop-float -e bash -c "$HOME/.config/hypr/scripts/update.sh; pkill -RTMIN+11 -x waybar" ;;
+    "$HOME/.config/hypr/scripts/app.sh" kitty --class btop-float -e bash -c "$HOME/.config/hypr/scripts/update.sh; pkill -RTMIN+11 -x waybar" ;;
 *)  sed -n '2,4p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac
