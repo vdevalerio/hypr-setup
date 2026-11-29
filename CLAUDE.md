@@ -57,7 +57,7 @@ Everything in this repo is written in **English** (code, comments, docs, UI stri
 - GRUB rejects palette PNGs → force `PNG24:`/`PNG32:`. GRUB 9-slice borders are drawn around the item. `grub-mkconfig` sorts kernels by name → `GRUB_TOP_LEVEL` keeps `linux` default over `linux-lts`.
 - SDDM greeter is X11 and NVIDIA is only a GPU screen → `system/sddm/Xsetup` (reverse PRIME, mirrored outputs). Test with `sddm-greeter-qt6 --test-mode --theme <dir>` and close it right away (it grabs the keyboard). `pkill sddm-greeter` (name > 15 chars for `-x`).
 - mpvpaper: one per output with `-p` only (`-a FULL` pauses all outputs). `brightnessctl` needs `-e4` for set and get. `hostname` isn't installed → `uname -n`. Arch `nftables.service` shows inactive even when loaded (oneshot) → restart, not reload.
-- Lid: re-enabling a disabled monitor needs `hyprctl reload`; `lid.sh check` must act only when the lid is physically closed.
+- Disabled monitors: a new `hl.monitor` rule doesn't re-enable them, only `hyprctl reload` does → `displays.sh` `enable`/`unset`/`reset`/`reset-all` go through `reapply()` (reload + `lid.sh check`), not `apply()`. Test with `displays.sh disable <name>` then each of them. `lid.sh check` must act only when the lid is physically closed.
 - Mason in headless `install.sh`: LazyVim may already be installing a package → never `p:install()` one that `is_installing()`.
 - A shell started from a venv-activated one (tmux pane, terminal, `exec zsh`) inherits `VIRTUAL_ENV`/PATH but not the `deactivate` function → `_auto_venv` (`.zshrc`) strips `$VIRTUAL_ENV/bin` from `path` by hand, otherwise `cd ~` leaves the venv stuck.
 - Screenshots for self-checks: crop/resize before reading (`magick … -crop … -resize 50%`) — full 1920px images are expensive.

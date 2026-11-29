@@ -390,6 +390,8 @@ to change), keyboard layout and suspend, reboot and shut down buttons.
   order, not position: rearranging the screens doesn't scramble the workspaces). The bar shows 1–10 on
   all of them. Workspaces 1–5 of each monitor are always shown, even when empty.
 - **Connecting or disconnecting** a monitor rearranges the workspaces and restarts the animated wallpaper by itself.
+- A monitor turned off in Displays **stays off after replugging** it. Turn it back on there (*Turn on* or *Reset*;
+  both reload the Hyprland configuration).
 - SUPER + O focuses the next monitor and SUPER + SHIFT + O sends the window to it.
 - **Configuring the screens:** control center → **Displays**. For each monitor: position (left of,
   right of, above or below another), resolution and refresh rate, scale, rotation, mirroring another monitor,

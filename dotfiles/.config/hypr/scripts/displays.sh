@@ -43,6 +43,16 @@ apply() {
     pkill -RTMIN+8 -x waybar 2>/dev/null
 }
 
+# Applies conf changes that must turn a screen back on or drop its rule: a new monitor rule on top of
+# "disabled = true" doesn't re-enable it, only reloading the config does (it rebuilds every rule)
+reapply() {
+    hyprctl reload >/dev/null
+    sleep 0.8
+    ~/.config/hypr/scripts/lid.sh check # lid closed: the reload turned the laptop screen back on
+    hyprctl eval 'require("workspaces").setup()' >/dev/null
+    pkill -RTMIN+8 -x waybar 2>/dev/null
+}
+
 need() { [ -n "$(desc "$1")" ] || { echo "unknown monitor: $1" >&2; exit 1; }; }
 
 # Logical size (pixels / scale, swapping width and height if rotated)
@@ -160,19 +170,16 @@ case "${1:-}" in
     valid-scales) need "${2:?}"; valid_scales "$2" ;;
     scale)   scale_one "${2:?}" "${3:?}" ;;
     set)     need "${2:?}"; ini_set "$(desc "$2")" "${3:?}" "${4:?}"; apply ;;
-    unset)   need "${2:?}"; ini_set "$(desc "$2")" "${3:?}" ""; apply ;;
+    unset)   need "${2:?}"; ini_set "$(desc "$2")" "${3:?}" ""; reapply ;;
     disable)
         need "${2:?}"
         [ "$(hyprctl monitors -j | jq length)" -gt 1 ] || { notify-send -a displays "Displays" "Can't turn off the only monitor"; exit 1; }
         ini_set "$(desc "$2")" disabled true; apply ;;
-    enable)  need "${2:?}"; ini_set "$(desc "$2")" disabled ""; apply ;;
-    reset)
-        need "${2:?}"; ini_drop "$(desc "$2")"
-        # without a section the old rule would stay in effect: explicitly go back to automatic
-        hyprctl eval "hl.monitor({ output = 'desc:$(desc "$2")', mode = 'preferred', position = 'auto', scale = $(s=$(sed -n 's/^scale=//p' ~/.config/hypr/look.conf); [[ $s =~ ^[0-9.]+$ ]] && echo "$s" || echo '"auto"') })" >/dev/null
-        apply ;;
+    enable)  need "${2:?}"; ini_set "$(desc "$2")" disabled ""; reapply ;;
+    reset)   need "${2:?}"; ini_drop "$(desc "$2")"; reapply ;;
     reset-all)
-        for m in $(json | jq -r '.[].name'); do "$0" reset "$m"; done ;;
+        for m in $(json | jq -r '.[].name'); do ini_drop "$(desc "$m")"; done
+        reapply ;;
     info)
         json | jq -r --arg n "${2:?}" '.[] | select(.name == $n)
             | if .disabled then "off"
