@@ -66,6 +66,7 @@ and `SUPER + ALT + SHIFT + Tab` cycle the tabs forward and back.
 | Keys | Action |
 | --- | --- |
 | `SUPER + SHIFT + W` / `SUPER + CTRL + W` | Pick / random wallpaper |
+| `SUPER + ALT + W` | Wallpaper animation on/off |
 | `SUPER + SHIFT + T` | Color theme (automatic or fixed) |
 | `SUPER + ALT + = / - / 0` | Font size bigger / smaller / reset |
 | `SUPER + CTRL + = / - / 0` | Window gaps (also the bar margin) |

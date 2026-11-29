@@ -8,6 +8,9 @@
 #   wallpaper.sh restore                at login: reapplies the last wallpaper
 #   wallpaper.sh theme auto|<tema>|toggle  color theme: auto (from the wallpaper), a fixed theme
 #                                         (theme.py list) or toggles between auto and the last fixed one
+#   wallpaper.sh animation on|off|toggle|status
+#                                         off = still frame shown by awww (frees the VRAM of mpvpaper)
+#   wallpaper.sh still [file] [out.png]   extracts a still frame (default: from the current wallpaper)
 #
 # Wallpapers live in ~/Pictures/Wallpapers (png, jpg, webp, gif, mp4, webm, mkv, mov).
 
@@ -17,12 +20,13 @@ CURRENT="$STATE/current"
 LOCKBG="$STATE/lock.png"   # lock screen background (hyprlock.conf)
 MODE_FILE="$STATE/theme-mode"      # "auto" or the id of a fixed theme
 LAST_FIXED="$STATE/theme-last"     # last fixed theme used (for "toggle")
+ANIM_FILE="$STATE/animation"       # "off" = show a still frame of videos and GIFs
 THEME=~/.config/hypr/themes/theme.py
 DEFAULT="$WALLDIR/aurora.mp4"
 # Current choice also stored in look.conf (ships with hypr-setup): on a new machine
 # restore uses the same wallpaper and the same color mode.
 LOOK=~/.config/hypr/look.conf
-mkdir -p "$STATE/thumbs"
+mkdir -p "$STATE/thumbs" "$STATE/stills"
 
 kind() {
     case "$(file -b -L --mime-type "$1")" in
@@ -41,6 +45,18 @@ frame() {
         ffmpeg -nostdin -loglevel error -y -i "$src" -frames:v 1 $vf "$out"
 }
 
+# Full-size still frame, cached by path + mtime. ffmpeg decodes on the CPU: no VRAM used.
+still() {
+    local f=$1 out
+    out="$STATE/stills/$(printf '%s%s' "$f" "$(stat -c %Y "$f")" | md5sum | cut -c1-16).png"
+    if [ ! -s "$out" ]; then
+        frame "$f" "$out.tmp.png" && mv -f "$out.tmp.png" "$out" || return 1
+    fi
+    echo "$out"
+}
+
+animation_state() { [ "$(cat "$ANIM_FILE" 2>/dev/null)" = off ] && echo off || echo on; }
+
 thumb() {
     local f=$1 t
     t="$STATE/thumbs/$(printf '%s%s' "$f" "$(stat -c %Y "$f")" | md5sum | cut -c1-16).png"
@@ -58,8 +74,14 @@ start_awww() {
 }
 
 show() {
-    local f=$1
-    case "$(kind "$f")" in
+    local f=$1 k
+    k=$(kind "$f")
+    # Animation off: videos and GIFs become a still image (awww draws it from system RAM)
+    if { [ "$k" = video ] || [ "$k" = gif ]; } && [ "$(animation_state)" = off ]; then
+        f=$(still "$f") || { notify-send -u critical "Wallpaper" "Could not extract a frame"; return 1; }
+        k=image
+    fi
+    case "$k" in
         video)
             pkill -x mpvpaper || true
             # One mpvpaper per monitor. -p pauses the video only on the monitor where it is covered
@@ -186,6 +208,22 @@ theme() {
     notify-send -a wallpaper "Theme" "$(python3 "$THEME" name "$new")"
 }
 
+animation() {
+    local new f
+    case "${1:-toggle}" in
+        on|off) new=$1 ;;
+        toggle) [ "$(animation_state)" = on ] && new=off || new=on ;;
+        status) animation_state; return ;;
+        *) echo "usage: wallpaper.sh animation on|off|toggle|status" >&2; return 1 ;;
+    esac
+    echo "$new" > "$ANIM_FILE"
+    f=$(cat "$CURRENT" 2>/dev/null)
+    [ -f "$f" ] || f=$DEFAULT
+    show "$f" || return 1
+    notify-send -a wallpaper -i "$(thumb "$f")" "Wallpaper animation" \
+        "$([ "$new" = on ] && echo on || echo "off (still frame, video memory freed)")"
+}
+
 # Prevents two switches at the same time (e.g. clicking several times)
 exec 9>"$STATE/lock"
 lock() { flock -n 9 || exit 0; }
@@ -195,6 +233,13 @@ case "${1:-}" in
     pick)    pick ;;
     random)  lock; mapfile -t w < <(list_walls); [ ${#w[@]} -gt 0 ] && set_wall "${w[RANDOM % ${#w[@]}]}" ;;
     theme)   lock; theme "${2:-toggle}" ;;
+    animation)
+        [ "${2:-}" = status ] || lock
+        animation "${2:-toggle}" ;;
+    still)
+        f=${2:-$(cat "$CURRENT" 2>/dev/null)}
+        [ -f "$f" ] || { echo "no such file: $f" >&2; exit 1; }
+        if [ -n "${3:-}" ]; then frame "$f" "$3" && echo "$3"; else still "$f"; fi ;;
     restore)
         lock
         f=$(cat "$CURRENT" 2>/dev/null)
@@ -207,5 +252,5 @@ case "${1:-}" in
             [ -f "$f" ] || f=$(list_walls | head -1)
             [ -n "$f" ] && set_wall "$f"
         fi ;;
-    *) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+    *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

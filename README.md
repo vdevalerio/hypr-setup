@@ -327,6 +327,7 @@ to change), keyboard layout and suspend, reboot and shut down buttons.
 |---|---|
 | SUPER + SHIFT + W | Pick a wallpaper (with thumbnails) |
 | SUPER + CTRL + W | Random wallpaper |
+| SUPER + ALT + W | Wallpaper animation on/off (off = still frame, frees video memory) |
 | SUPER + SHIFT + T | Color theme: automatic (from the wallpaper) or one of the fixed themes |
 
 ### Windows
@@ -578,6 +579,13 @@ the password field on a glass card and, at the bottom, the music playing, the ke
 ## Wallpaper and colors
 
 - Put files in `~/Pictures/Wallpapers`: png, jpg, webp, gif, mp4, webm, mkv or mov.
+- **Animation on/off** (SUPER + ALT + W, or Appearance → Animation in the control center): each
+  `mpvpaper` (one per monitor) holds about 400 MiB of video memory on the NVIDIA card. With the
+  animation off, videos and GIFs are replaced by a still frame: `ffmpeg` extracts it on the CPU and
+  `awww` shows it from system RAM (a few MiB, no NVIDIA memory). The choice is remembered across
+  logins, monitor changes and wallpaper switches. From the shell:
+  `wallpaper.sh animation on|off|toggle|status`; `wallpaper.sh still [file] [out.png]` only extracts
+  the frame. The login screen is not affected.
   The default is `aurora.mp4` (animated, 20 s loop).
 - Videos pause by themselves on a monitor where they're covered (e.g. a fullscreen window), to save
   battery. Each monitor has its own process (mpvpaper), and the other one keeps animating.

@@ -123,6 +123,7 @@ look_menu() {   # two columns: pairs side by side
     add "󰒝" "Wallpaper" "random"               "+$S/wallpaper.sh random"
     add "󰏘" "Theme"     "$(color_mode) ›"      "exec $0 theme"
     add "󰀄" "Photo"     "$([ -f ~/.face ] && echo change… || echo choose…)" "$S/avatar.sh pick"
+    add "󰎁" "Animation" "$($S/wallpaper.sh animation status)"  "+$S/wallpaper.sh animation toggle"
     show "Appearance" look
 }
 

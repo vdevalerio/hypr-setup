@@ -43,6 +43,7 @@ bind(M("SHIFT + C"),     hl.dsp.exec_cmd("hyprpicker -a"),               "Color 
 -- ── Wallpaper and colors ───────────────────────────────────────
 bind(M("SHIFT + W"),     hl.dsp.exec_cmd(scripts .. "wallpaper.sh pick"),   "Choose wallpaper")
 bind(M("CTRL + W"),      hl.dsp.exec_cmd(scripts .. "wallpaper.sh random"), "Random wallpaper")
+bind(M("ALT + W"),       hl.dsp.exec_cmd(scripts .. "wallpaper.sh animation toggle"), "Wallpaper animation on/off")
 bind(M("SHIFT + T"),     hl.dsp.exec_cmd(scripts .. "controlcenter.sh theme"), "Color theme (automatic or fixed)")
 
 -- ── Control center and live tweaks (scripts/look.sh) ─

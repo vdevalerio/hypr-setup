@@ -4,7 +4,7 @@ Run any of them from a terminal; most take a sub-command.
 
 | Script | Purpose |
 | --- | --- |
-| `wallpaper.sh` | Wallpapers (images, GIFs through `awww`, videos through `mpvpaper`) and the color theme: `pick`, `random`, `theme <id\|auto>` |
+| `wallpaper.sh` | Wallpapers (images, GIFs through `awww`, videos through `mpvpaper`) and the color theme: `pick`, `random`, `theme <id\|auto>`, `animation on\|off\|toggle\|status` (off = still frame, frees video memory), `still [file] [out.png]` |
 | `look.sh` | Font size, gaps, scale of all monitors: `font up\|down\|reset`, `gaps …`, `scale …` |
 | `displays.sh` | Per-monitor settings; `displays.sh scale <monitor\|focused> up\|down\|reset\|<value>` scales one monitor |
 | `controlcenter.sh` | Rofi control center (`SUPER + A`): display, theme, Bluetooth, tools |
