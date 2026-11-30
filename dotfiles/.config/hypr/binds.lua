@@ -28,6 +28,7 @@ bind(M("SHIFT + Space"), hl.dsp.exec_cmd("pkill -x rofi || " .. scripts .. "app.
 bind("ALT + Tab",        hl.dsp.exec_cmd("pkill -x rofi || rofi -show window"), "Switch window (list)")
 bind(M("Tab"),           hl.dsp.exec_cmd("~/.config/hypr/scripts/overview.sh"), "Workspace overview")
 bind(M("CTRL + T"),      hl.dsp.exec_cmd("pkill -x rofi || ~/.config/hypr/scripts/todo.sh menu"), "To-do list")
+bind(M("CTRL + V"),      hl.dsp.exec_cmd("pkill -x rofi || " .. scripts .. "vpn.sh menu"), "VPN menu (connect/disconnect)")
 bind(M("E"),             hl.dsp.exec_cmd(fileManager),                   "File manager")
 bind(M("B"),             hl.dsp.exec_cmd(browser),                       "Web browser")
 bind(M("V"),             hl.dsp.exec_cmd(scripts .. "clipboard.sh"),     "Clipboard history")

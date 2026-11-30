@@ -25,7 +25,7 @@ Run any of them from a terminal; most take a sub-command.
 | `battery-watch.sh`, `health-watch.sh` | Warnings |
 | `update.sh`, `updates.sh` | Safe system update (`update` alias) and the bar's pending-updates badge |
 | `backup.sh` | restic backup to Google Drive through rclone (`backup setup`, `backup`) |
-| `vpn.sh` | VPN status for the bar |
+| `vpn.sh` | VPN status for the bar and the connect menu (NetworkManager, Pritunl, Tailscale) |
 | `todo.sh` | To-do list (`todo` command, bar badge, `SUPER + CTRL + T` menu); see [todo](../todo/README.md) |
 | `tmux-start.sh` | kitty's shell: opens every terminal inside tmux (attaches to a restored, unused session) |
 | `voice.sh` | Piper text-to-speech voices |

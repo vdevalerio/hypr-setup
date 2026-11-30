@@ -127,6 +127,7 @@ Tested on: Ryzen 7 7735HS + Radeon 680M + RTX 4050 (laptop), Hyprland 0.56.
 | SUPER + Tab | Workspace overview (live thumbnails) |
 | SUPER + CTRL + T | To-do list (Rofi) |
 | SUPER + CTRL + P | Cast to a TV: second monitor or mirror |
+| SUPER + CTRL + V | VPN menu: connect / disconnect |
 | ALT + Tab | Window list |
 | SUPER + E / B | Files (yazi) / browser |
 | SUPER + V | Clipboard history: every copy of the last 750 (text and images), also the clipboard button in the bar (Enter copies, Shift+Del removes, Alt+Del clears) |
@@ -209,12 +210,15 @@ Tested on: Ryzen 7 7735HS + Radeon 680M + RTX 4050 (laptop), Hyprland 0.56.
 
 ## VPN and games
 
-- **VPN:** WireGuard (through NetworkManager) and Tailscale. Control center → Tools → VPN lists your
+- **VPN:** WireGuard (through NetworkManager), Pritunl and Tailscale. SUPER + CTRL + V (or control center → Tools → VPN) lists your
   tunnels; click one to connect or disconnect, or import a `.conf` (`nmcli` stores it, so it also shows up
   in `nm-connection-editor`). `󰖂` shows on the bar while a VPN is connected (click to manage). Tailscale signs
   in once, in the browser. The firewall still blocks **incoming** connections on the VPN interface too.
   The **Pritunl** client (`pritunl-client-bin`, prebuilt) is installed too: its `pritunl-client.service` daemon
   is enabled by `install.sh`; open "Pritunl" from the launcher and import your profile (URI or `.tar`).
+  Imported profiles then show up in the VPN menu. The menu first connects without a password; if that fails,
+  it asks for the PIN / password (plus one-time code, as your server expects) in a hidden field. It is not
+  saved, but `pritunl-client` only takes it as an argument, so local processes can read it while it runs.
   Don't install `pritunl-git`: that is the VPN *server*, not the client.
 - **Games** (`./install.sh gaming`): Steam runs on the integrated GPU like everything else, so the NVIDIA GPU
   stays off. For a game, set its Steam launch option to `game %command%` (right click → Properties):

@@ -416,7 +416,7 @@ setup_extras() {
     sudo systemctl restart tailscaled.service   # nftables.conf flushed the ruleset: tailscaled rebuilds its rules
     sleep 2
     sudo tailscale set --operator "$USER" || warn "tailscale: run 'sudo tailscale set --operator \$USER' later"
-    info "Add a WireGuard tunnel: control center → Tools → VPN → Import. Tailscale: same menu (signs in once)."
+    info "Add a WireGuard tunnel: control center → Tools → VPN → Import. Tailscale: same menu (signs in once). Pritunl: import the profile in its app; it then shows up in the menu."
 
     step "Fallback kernel (linux-lts): if an update breaks boot, pick it in GRUB (Advanced options)"
     sudo pacman -S --needed --noconfirm linux-lts linux-lts-headers linux-headers
