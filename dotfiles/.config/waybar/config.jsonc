@@ -114,10 +114,10 @@
         "exec": "~/.config/hypr/scripts/media.sh",
         "return-type": "json",
         "escape": true,
-        "on-click": "playerctl play-pause",
-        "on-click-right": "playerctl next",
-        "on-scroll-up": "playerctl previous",
-        "on-scroll-down": "playerctl next"
+        "on-click": "setsid -f ~/.config/hypr/scripts/mediakey.sh play-pause",
+        "on-click-right": "setsid -f ~/.config/hypr/scripts/mediakey.sh next",
+        "on-scroll-up": "setsid -f ~/.config/hypr/scripts/mediakey.sh previous",
+        "on-scroll-down": "setsid -f ~/.config/hypr/scripts/mediakey.sh next"
     },
 
     // ── Right ──────────────────────────────────────────────

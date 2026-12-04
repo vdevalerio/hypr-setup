@@ -30,6 +30,7 @@ Run any of them from a terminal; most take a sub-command.
 | `tmux-start.sh` | kitty's shell: opens every terminal inside tmux (attaches to a restored, unused session) |
 | `voice.sh` | Piper text-to-speech voices |
 | `sysmon.sh`, `media.sh`, `claude-usage.py` | Data for the bar islands |
+| `mediakey.sh` | Media keys: pause what is playing, else resume the last paused player |
 | `bar.sh` | Supervisor that keeps Waybar running |
 | `app.sh` | Start a program in `app.slice` (CPU/RAM limits), apart from the compositor; use it for anything heavy launched by Hyprland, Waybar or a script ([limits](../system/README.md#resource-limits)) |
 | `igpu.sh` | Run a program on the integrated GPU only |

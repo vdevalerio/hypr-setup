@@ -13,9 +13,10 @@ case "$1" in
         echo "$g, ${name:-$USER}"
         ;;
     music)
-        [ "$(playerctl status 2>/dev/null)" = Playing ] || exit 0
-        t=$(playerctl metadata --format '{{title}}' 2>/dev/null | cut -c1-48)
-        a=$(playerctl metadata --format '{{artist}}' 2>/dev/null | cut -c1-32)
+        p=$(~/.config/hypr/scripts/mediakey.sh player)
+        [ -n "$p" ] && [ "$(playerctl -p "$p" status 2>/dev/null)" = Playing ] || exit 0
+        t=$(playerctl -p "$p" metadata --format '{{title}}' 2>/dev/null | cut -c1-48)
+        a=$(playerctl -p "$p" metadata --format '{{artist}}' 2>/dev/null | cut -c1-32)
         echo "󰎈  $(esc "$t")${a:+  <span alpha=\"60%\">$(esc "$a")</span>}"
         ;;
     battery)

@@ -755,6 +755,9 @@ open in the firewall (`/etc/nftables.d/input/ssh.nft`) — only in the test VM.
 - **Bar gone?** Waybar is started by `~/.config/hypr/scripts/bar.sh`, which restarts it by itself if
   it hangs (a notification appears). If you closed it on purpose, open it again with `bar.sh`.
   The music on the bar comes from `scripts/media.sh` (playerctl), not from the `mpris` module, which used to hang the bar.
+  The media keys and clicks on it go through `scripts/mediakey.sh`: play/pause stops whatever is playing,
+  otherwise resumes the last one paused, ignoring idle players (a plain `playerctl` could hit an empty browser
+  and leave Spotify alone).
 - **New commands in Waybar:** use `setsid -f <command>` in `on-click`. The session runs attached to
   `tty1`, and without `setsid` programs like Rofi can freeze.
 - **Font size on the bar/menus:** don't put `font-size` in `waybar/style.css`, `swaync/style.css`
