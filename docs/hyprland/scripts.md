@@ -28,7 +28,7 @@ Run any of them from a terminal; most take a sub-command.
 | `backup.sh` | restic backup to Google Drive through rclone (`backup setup`, `backup`) |
 | `vpn.sh` | VPN status for the bar and the connect menu (NetworkManager, Pritunl, Tailscale) |
 | `todo.sh` | To-do list (`todo` command, bar badge, `SUPER + CTRL + T` menu); see [todo](../todo/README.md) |
-| `tmux-start.sh` | kitty's shell: opens every terminal inside tmux (attaches to a restored, unused session) |
+| `tmux-start.sh` | kitty's shell: opens every terminal inside tmux (attaches to a restored, unused session; new numbered sessions are throwaway) |
 | `voice.sh` | Piper text-to-speech voices |
 | `sysmon.sh`, `media.sh`, `claude-usage.py` | Data for the bar islands |
 | `mediakey.sh` | Media keys: pause what is playing, else resume the last paused player |

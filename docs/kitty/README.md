@@ -35,5 +35,5 @@ trail, 10 000 lines of scrollback, powerline tab bar at the bottom.
   (`SIGUSR1`).
 - Every terminal opens inside [tmux](../tmux/README.md): the `shell` option runs
   `scripts/tmux-start.sh`, which attaches to a restored session nobody is using,
-  or starts a new one (plain zsh if tmux is missing). Apps started with
+  or starts a new, throwaway one (plain zsh if tmux is missing). Apps started with
   `kitty -e` (yazi, btop…) are not affected.

@@ -279,8 +279,10 @@ Tested on: Ryzen 7 7735HS + Radeon 680M + RTX 4050 (laptop), Hyprland 0.56.
 - **tmux sessions survive a reboot, fully automatic:** Hyprland starts the tmux server at login (`hyprland.lua`),
   and tmux-continuum saves every session (windows, panes, folders, pane text) every 15 minutes and restores them
   when that server starts. kitty opens every terminal inside tmux (`shell` in `kitty.conf` →
-  `scripts/tmux-start.sh`): it attaches to a restored session nobody is using, or opens a new one when all are
-  in use (plain zsh if tmux is missing; apps started with `kitty -e` are untouched). Manual save/restore:
+  `scripts/tmux-start.sh`): it attaches to a restored session nobody is using (named ones first), or opens a new one
+  when all are in use (plain zsh if tmux is missing; apps started with `kitty -e` are untouched). Sessions with a
+  number as name are **throwaway**: they end when their terminal closes, so they don't pile up in the saves and come
+  back after every reboot. To keep one, give it a name (`prefix + $`). Manual save/restore:
   `prefix + Ctrl+s` / `prefix + Ctrl+r` (prefix = `Ctrl+a`). Running programs are not resumed, only their windows/folders/text. Plugins
   (tmux-resurrect, tmux-continuum) are cloned by `./install.sh dotfiles` into `~/.config/tmux/plugins/` (not synced);
   saves live in `~/.local/share/tmux/resurrect/`.

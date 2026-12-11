@@ -11,8 +11,13 @@ Nothing to run by hand:
 - Hyprland starts the tmux server at login, and **tmux-continuum** restores the
   sessions saved before the reboot (windows, panes, folders and the text on screen).
 - Every kitty terminal opens inside tmux (`scripts/tmux-start.sh`): it attaches to
-  a restored session that nobody is using; when all are in use (or there are none)
-  it opens a new session. Opening two terminals gives two sessions.
+  a restored session that nobody is using (named sessions first); when all are in
+  use (or there are none) it opens a new session. Opening two terminals gives two
+  sessions.
+- Sessions with a **number** as name (the ones new terminals open) are throwaway:
+  they end when their terminal closes (`destroy-unattached`), so they are not saved
+  and don't come back after a reboot. Rename one with `PREFIX $` to keep it (a
+  `session-renamed` hook in `tmux.conf` turns the option off).
 - continuum saves every 15 minutes, so a reboot can lose up to 15 minutes of
   layout changes. Save right now with `PREFIX Ctrl+s`; restore by hand with
   `PREFIX Ctrl+r`. Saves live in `~/.local/share/tmux/resurrect/`.
