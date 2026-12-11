@@ -18,7 +18,8 @@ Run any of them from a terminal; most take a sub-command.
 | `keybinds.sh` | The searchable keybind list |
 | `keyboard.sh` | fcitx5 language switching |
 | `cast.sh` | TV without a cable (Miracast/Chromecast over Wi-Fi), `SUPER + CTRL + P`: `extend [right\|left\|above\|below]` (virtual monitor `HYPR-TV`), `mirror`, `stop` |
-| `tablet.sh` | Which monitor the Wacom / stylus pen is mapped to |
+| `tablet.sh` | Which monitor the Wacom / stylus pen is mapped to (`map`, `next`, `list`) |
+| `tablet-pad.py` | Wacom pad buttons: button 1 = `tablet.sh next` (needs `install.sh tablet`) |
 | `lock.sh`, `lockinfo.sh`, `faillock.sh`, `profile.sh`, `gpu.sh`, `avatar.sh` | Lock screen and its profile picture |
 | `overview.sh` | Quickshell workspace overview |
 | `powermenu.sh`, `power.sh`, `lid.sh` | Power menu, AC/battery, lid |

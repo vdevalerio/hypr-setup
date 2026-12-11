@@ -120,6 +120,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("~/.config/hypr/scripts/battery-watch.sh") -- low battery warnings
     hl.exec_cmd("~/.config/hypr/scripts/health-watch.sh")  -- hot CPU/SSD, failing disk, disk full warnings
     hl.exec_cmd("~/.config/hypr/scripts/audio-follow.sh")  -- Bluetooth headset becomes the default audio output
+    hl.exec_cmd("~/.config/hypr/scripts/tablet-pad.py")    -- Wacom pad button 1: pen to the next monitor
     hl.exec_cmd("~/.config/hypr/scripts/power.sh")         -- plugged in vs battery: 165/60 Hz and power profile
     hl.exec_cmd("~/.config/hypr/scripts/lid.sh check")     -- booted with the lid closed and an external monitor
     hl.exec_cmd("~/.config/hypr/scripts/app.sh ~/.config/hypr/scripts/igpu.sh tmux new-session -d") -- tmux server: continuum restores the sessions saved before the reboot
@@ -323,8 +324,11 @@ hl.config({
 
         -- Wacom / stylus tablets: map to ONE screen (otherwise the pen spans every monitor and is stretched).
         -- Change it live with scripts/tablet.sh (map <monitor>|focused|all).
+        -- active_area: 16:9 slice (mm) of the 152x95 Intuos S, so circles stay circles on the screens.
         tablet = {
-            output = "current",
+            output               = "current",
+            active_area_size     = { 152, 85.5 },
+            active_area_position = { 0, 4.75 },
         },
     },
 })

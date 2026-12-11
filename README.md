@@ -543,7 +543,15 @@ those on hidden workspaces. Idle windows (that don't redraw) show the app icon.
 work out of the box through the kernel driver, `libinput` and `libwacom`; Hyprland reads pressure, tilt and the
 eraser end. The pen is mapped to **one screen** (`input.tablet.output = "current"` in `hyprland.lua`), otherwise
 it would stretch across every monitor. Change it live with `scripts/tablet.sh map <monitor>|focused|all`
-(`tablet.sh list` shows connected tablets). Tips: in Xournal++ enable *Preferences → Input Devices → Pen/Eraser*
+(`tablet.sh list` shows connected tablets).
+
+**Pad button 1** (the first button on the tablet itself) runs `tablet.sh next`: pen and focus move to the next
+monitor. The other buttons stay with the applications. Hyprland has no binds for pad buttons, so
+`scripts/tablet-pad.py` (started at login) reads them; it needs a one-time `./install.sh tablet` (udev rule).
+`tablet-pad.py --print` shows the code of each button. The active area is a 16:9 slice of the Intuos S
+(`active_area_size` / `active_area_position`) so drawings aren't stretched; adjust it for another tablet or screen.
+**Krita** or Xournal++ for drawing. Krita is started on XWayland
+(`~/.local/share/applications/org.kde.krita.desktop`), as pen pressure fails on its native Wayland backend. Tips: in Xournal++ enable *Preferences → Input Devices → Pen/Eraser*
 buttons as needed and use *Pressure sensitivity* for pen strokes.
 
 ## Transcription

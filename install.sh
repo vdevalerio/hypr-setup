@@ -16,6 +16,7 @@
 # │  ./install.sh thermal    Acer Nitro fan sensors + thermal profile     │
 # │  ./install.sh limits     CPU/RAM limits: desktop priority + Docker    │
 # │  ./install.sh cast       wireless screen on a TV (Miracast/Chromecast) │
+# │  ./install.sh tablet     Wacom pad buttons (udev rule)              │
 # │  ./install.sh faillock   login attempt limit (10 tries, 10 min lock)   │
 # │  ./install.sh claude     Claude Code: status line + settings merge    │
 # │  ./install.sh tts        natural voices (Piper) for Foliate & co.    │
@@ -44,6 +45,7 @@ DOTS="$REPO/dotfiles"
 
 # Managed configs (paths relative to home)
 MANAGED=(
+    .local/share/applications/org.kde.krita.desktop   # Krita on XWayland (pen pressure)
     .config/hypr
     .config/waybar
     .config/rofi
@@ -251,6 +253,13 @@ setup_cast() {
     setup_cast_system
 }
 
+setup_tablet() {
+    step "Wacom pad buttons: udev rule (the logged-in user may read the tablet pad)"
+    sudo install -Dm644 "$REPO/system/etc/udev/rules.d/70-wacom-pad.rules" /etc/udev/rules.d/70-wacom-pad.rules
+    sudo udevadm control --reload
+    sudo udevadm trigger --subsystem-match=input --action=change || true
+}
+
 setup_faillock() {
     step "Login attempts: 10 wrong passwords before the 10-minute lock (pam_faillock)"
     sudo install -Dm644 "$REPO/system/etc/security/faillock.conf" /etc/security/faillock.conf
@@ -321,6 +330,7 @@ setup_system() {
         echo auto | sudo tee /sys/bus/pci/devices/$NV_ID/power/control >/dev/null || true
     fi
 
+    setup_tablet
     setup_faillock
     setup_gpuprofile
     setup_limits
@@ -878,6 +888,7 @@ case "${1:-all}" in
     extras)   need_user; sudo_keepalive; setup_extras ;;
     data)     need_user; sudo_keepalive; setup_data ;;
     cast)     need_user; sudo_keepalive; setup_cast ;;
+    tablet)   need_user; sudo_keepalive; setup_tablet ;;
     faillock) need_user; sudo_keepalive; setup_faillock ;;
     gpuprofile) need_user; sudo_keepalive; setup_gpuprofile ;;
     thermal)  need_user; sudo_keepalive; setup_thermal ;;

@@ -1,0 +1,3 @@
+# Let the seat user read the Wacom PAD (the buttons on the tablet itself), for scripts/tablet-pad.py.
+# Only the pad: no keyboard or pen access. Must sort before 73-seat-late.rules.
+ACTION!="remove", SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_TABLET_PAD}=="1", ATTRS{id/vendor}=="056a", TAG+="uaccess"
