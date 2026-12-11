@@ -9,23 +9,26 @@ Terminal multiplexer for persistent sessions. Config:
 Nothing to run by hand:
 
 - Hyprland starts the tmux server at login, and **tmux-continuum** restores the
-  sessions saved before the reboot (windows, panes, folders and the text on screen).
-- Every kitty terminal opens inside tmux (`scripts/tmux-start.sh`): it attaches to
-  a restored session that nobody is using (named sessions first); when all are in
-  use (or there are none) it opens a new session. Opening two terminals gives two
-  sessions.
-- Sessions with a **number** as name (the ones new terminals open) are throwaway:
-  they end when their terminal closes (`destroy-unattached`), so they are not saved
-  and don't come back after a reboot. Rename one with `PREFIX $` to keep it (a
-  `session-renamed` hook in `tmux.conf` turns the option off).
+  sessions saved before the reboot (windows, panes, folders and the text on
+  screen).
+- Every kitty terminal opens inside tmux (`scripts/tmux-start.sh`): it attaches
+  to a restored session that nobody is using (named sessions first); when all
+  are in use (or there are none) it opens a new session. Opening two terminals
+  gives two sessions.
+- Sessions with a **number** as name (the ones new terminals open) are
+  throwaway: they end when their terminal closes (`destroy-unattached`), so they
+  are not saved and don't come back after a reboot. Rename one with `PREFIX $`
+  to keep it (a `session-renamed` hook in `tmux.conf` turns the option off).
 - continuum saves every 15 minutes, so a reboot can lose up to 15 minutes of
   layout changes. Save right now with `PREFIX Ctrl+s`; restore by hand with
   `PREFIX Ctrl+r`. Saves live in `~/.local/share/tmux/resurrect/`.
 - Running programs are **not** resumed (Neovim, Claude, builds…), only the
   windows, directories and what was on the screen.
 - The plugins (tmux-resurrect, tmux-continuum) are cloned into
-  `~/.config/tmux/plugins/` by `./install.sh dotfiles` and are not part of the repo.
-- Panes run in `app.slice`, so the [resource limits](../system/README.md#resource-limits) apply to them.
+  `~/.config/tmux/plugins/` by `./install.sh dotfiles` and are not part of the
+  repo.
+- Panes run in `app.slice`, so the
+  [resource limits](../system/README.md#resource-limits) apply to them.
 - To stop auto-restore, set `@continuum-restore` to `off` in `tmux.conf`.
 
 ## Prefix
@@ -35,45 +38,45 @@ Press `PREFIX` and then the key.
 
 ## Sessions and windows
 
-| Keys / command | Action |
-| --- | --- |
-| `tmux` / `tmux new -s name` | Start a session |
-| `tmux ls` / `tmux a -t name` | List / attach |
-| `PREFIX d` | Detach (session keeps running) |
-| `PREFIX $` | Rename session |
-| `PREFIX s` | Switch session |
-| `PREFIX c` | New window (same directory) |
-| `PREFIX ,` | Rename window |
-| `PREFIX 1…9` | Go to window (numbering starts at 1) |
-| `PREFIX n` / `p` | Next / previous window |
-| `PREFIX &` | Close window |
+| Keys / command               | Action                               |
+| ---------------------------- | ------------------------------------ |
+| `tmux` / `tmux new -s name`  | Start a session                      |
+| `tmux ls` / `tmux a -t name` | List / attach                        |
+| `PREFIX d`                   | Detach (session keeps running)       |
+| `PREFIX $`                   | Rename session                       |
+| `PREFIX s`                   | Switch session                       |
+| `PREFIX c`                   | New window (same directory)          |
+| `PREFIX ,`                   | Rename window                        |
+| `PREFIX 1…9`                 | Go to window (numbering starts at 1) |
+| `PREFIX n` / `p`             | Next / previous window               |
+| `PREFIX &`                   | Close window                         |
 
 ## Panes
 
-| Keys | Action |
-| --- | --- |
-| `PREFIX \|` | Split left/right (same directory) |
-| `PREFIX -` | Split top/bottom (same directory) |
-| `PREFIX h/j/k/l` | Move between panes |
-| `PREFIX H/J/K/L` | Resize (repeatable) |
-| `PREFIX z` | Zoom a pane (toggle) |
-| `PREFIX x` | Close pane |
-| `PREFIX {` / `}` | Swap panes |
-| `PREFIX space` | Cycle layouts |
+| Keys             | Action                            |
+| ---------------- | --------------------------------- |
+| `PREFIX \|`      | Split left/right (same directory) |
+| `PREFIX -`       | Split top/bottom (same directory) |
+| `PREFIX h/j/k/l` | Move between panes                |
+| `PREFIX H/J/K/L` | Resize (repeatable)               |
+| `PREFIX z`       | Zoom a pane (toggle)              |
+| `PREFIX x`       | Close pane                        |
+| `PREFIX {` / `}` | Swap panes                        |
+| `PREFIX space`   | Cycle layouts                     |
 
 ## Copy mode (vi keys)
 
 `PREFIX [` enters copy mode; move with `h/j/k/l`, `/` searches, `v` starts a
-selection, `y` copies and exits (to the system clipboard through OSC 52),
-`q` leaves. The mouse works too: scroll to enter copy mode.
+selection, `y` copies and exits (to the system clipboard through OSC 52), `q`
+leaves. The mouse works too: scroll to enter copy mode.
 
 ## Other
 
-| Keys | Action |
-| --- | --- |
-| `PREFIX r` | Reload the config |
+| Keys       | Action                |
+| ---------- | --------------------- |
+| `PREFIX r` | Reload the config     |
 | `PREFIX ?` | List all key bindings |
-| `PREFIX :` | Command prompt |
+| `PREFIX :` | Command prompt        |
 
 ## Settings worth knowing
 
