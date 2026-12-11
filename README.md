@@ -643,7 +643,7 @@ the password field on a glass card and, at the bottom, the music playing, the ke
 - **Diagnostics:** warnings/errors show in full on extra lines under the cursor line (never cut at the window edge); `<leader>cd` opens the float for any line.
 - **Go:** `gopls`, format on save with `goimports` + `gofumpt`, Delve debugging, `neotest-golang` tests (`<leader>t`), `gomodifytags`/`impl` (LazyVim `lang.go` extra). Installed by `./install.sh nvim`.
 - **Mermaid:** ` ```mermaid ` blocks in Markdown are drawn as diagrams right below the code (Snacks.image + `mmdc`, kitty graphics protocol, works inside tmux thanks to `allow-passthrough`). Cached, re-rendered only when the block changes. `<leader>uI` shows the image under the cursor in a float. Installed by `./install.sh nvim`.
-- **Markdown:** tables and headings are rendered inline; they stay rendered while moving the cursor in normal mode and show the real characters only in insert mode (wide cells wrap to fit the window).
+- **Markdown:** tables and headings are rendered inline; they stay rendered while moving the cursor in normal mode and show the real characters only in insert mode (wide rows wrap like plain text, so the cursor never jumps). `<leader>cp` opens a live preview in a window next to the editor.
 - **Plots:** matplotlib's open in a floating window.
 - **Look:** transparent background, with the wallpaper colors updated live.
 
