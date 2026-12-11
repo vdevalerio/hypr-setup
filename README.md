@@ -50,7 +50,6 @@ If you already have configs in your home, the script moves the ones that differ 
 | `./install.sh ssh-key '<public key>'` | Authorizes a public key in `~/.ssh/authorized_keys` (no sudo) |
 | `./install.sh whisper` | Local speech-to-text: `transcribe audio.ogg` (Whisper large-v3 via faster-whisper, NVIDIA GPU or CPU; ~3 GB model + 2.6 GB venv; see **Transcription**) |
 | `./install.sh data` | Data/dev profile: Docker, SQL clients (`pgcli`, `mycli`, `harlequin`, `lazysql`, `usql`), DuckDB, DBeaver and the tools that make their output readable (see **Containers and databases**) (asks for sudo, not part of the full install) |
-| `./install.sh gaming` | Steam, GameMode and MangoHud; enables multilib (asks for sudo, not part of the full install) |
 | `./install.sh wipe` | **Destructive** factory reset back to a bare Arch: removes all packages outside the base set, the user and its home, history, logs and caches (`--dry-run` shows the plan; asks for the hostname; needs a root password). Tested in the VM only |
 
 ### What to adjust before running
@@ -208,7 +207,7 @@ Tested on: Ryzen 7 7735HS + Radeon 680M + RTX 4050 (laptop), Hyprland 0.56.
 - **zram:** swap compressed in memory (half of the RAM), used before disk swap. Makes the system feel
   smoother when memory gets tight.
 
-## VPN and games
+## VPN
 
 - **VPN:** WireGuard (through NetworkManager), Pritunl and Tailscale. SUPER + CTRL + V (or control center → Tools → VPN) lists your
   tunnels; click one to connect or disconnect, or import a `.conf` (`nmcli` stores it, so it also shows up
@@ -220,10 +219,6 @@ Tested on: Ryzen 7 7735HS + Radeon 680M + RTX 4050 (laptop), Hyprland 0.56.
   it asks for the PIN / password (plus one-time code, as your server expects) in a hidden field. It is not
   saved, but `pritunl-client` only takes it as an argument, so local processes can read it while it runs.
   Don't install `pritunl-git`: that is the VPN *server*, not the client.
-- **Games** (`./install.sh gaming`): Steam runs on the integrated GPU like everything else, so the NVIDIA GPU
-  stays off. For a game, set its Steam launch option to `game %command%` (right click → Properties):
-  it runs on the NVIDIA GPU with GameMode (performance power profile while playing) and MangoHud
-  (FPS overlay, `Right Shift + F12` toggles it). Outside Steam: `game ./some-game`.
 
 ## Laptop
 

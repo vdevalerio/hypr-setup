@@ -21,7 +21,6 @@
 # │  ./install.sh tts        natural voices (Piper) for Foliate & co.    │
 # │  ./install.sh ssh        remote access over SSH (keys only, firewall)  │
 # │  ./install.sh ssh-key    authorize a public key for remote logins    │
-# │  ./install.sh gaming     Steam, GameMode, MangoHud (needs multilib)  │
 # │  ./install.sh wipe       DESTRUCTIVE: back to a bare Arch (--dry-run) │
 # ╰──────────────────────────────────────────────────────────────────────╯
 set -euo pipefail
@@ -83,13 +82,11 @@ MANAGED=(
     .local/share/applications/yazi-kitty.desktop
     .local/share/applications/speechify.desktop
     .local/bin/foliate-sentences
-    .local/bin/game
     .local/bin/todo
     .local/bin/capped
     .config/systemd/user/app.slice.d
     .config/systemd/user/tmux-spawn-.scope.d
     .local/bin/transcribe
-    .config/gamemode.ini
     .local/share/piper-speechd
     .local/share/fcitx5/themes/hypr-setup
     .config/systemd/user/backup.service
@@ -705,27 +702,6 @@ ssh_add_key() {
     info "Authorized keys: $(wc -l < "$HOME/.ssh/authorized_keys")"
 }
 
-# Gaming (not part of the full install: Steam brings a lot of 32-bit libraries). Needs the multilib
-# repository. Steam itself runs on the integrated GPU (igpu.sh) so the desktop keeps the NVIDIA GPU asleep;
-# each game opts in with the Steam launch option `game %command%` (dGPU + GameMode + MangoHud).
-setup_gaming() {
-    step "Gaming: multilib repository"
-    if ! grep -q '^\[multilib\]' /etc/pacman.conf; then
-        sudo sed -i '/^#\[multilib\]/,/^#Include/ s/^#//' /etc/pacman.conf
-        sudo pacman -Sy
-    fi
-    step "Gaming: Steam, GameMode, MangoHud"
-    sudo pacman -S --needed --noconfirm steam gamemode lib32-gamemode mangohud lib32-mangohud \
-        lib32-nvidia-utils lib32-vulkan-radeon lib32-mesa
-    # Steam launcher override: the Steam window itself must not wake the NVIDIA GPU
-    mkdir -p "$HOME/.local/share/applications"
-    if [[ -f /usr/share/applications/steam.desktop ]]; then
-        sed "s|^Exec=\(/usr/bin/\)\?steam|Exec=$HOME/.config/hypr/scripts/igpu.sh /usr/bin/steam|" /usr/share/applications/steam.desktop \
-            > "$HOME/.local/share/applications/steam.desktop"
-    fi
-    info "In Steam: game → Properties → Launch options →  game %command%"
-}
-
 # Local speech-to-text: faster-whisper (Whisper large-v3) in its own venv, with the CUDA libraries from pip
 # wheels (no system CUDA). `transcribe` (.local/bin) uses the NVIDIA GPU when present, else the CPU (int8).
 setup_whisper() {
@@ -912,7 +888,6 @@ case "${1:-all}" in
     whisper)  need_user; setup_whisper ;;
     ssh)      need_user; sudo_keepalive; setup_ssh ;;
     ssh-key)  need_user; ssh_add_key "${2:-}" ;;
-    gaming)   need_user; sudo_keepalive; setup_gaming ;;
     wipe)     need_user; [[ ${2:-} == --dry-run ]] || sudo_keepalive; wipe_system "${2:-}" ;;
     -h|--help|help) usage ;;
     *) usage; exit 1 ;;

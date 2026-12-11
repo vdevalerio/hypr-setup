@@ -16,7 +16,6 @@
 | `./install.sh ssh` | Key-only sshd (root and passwords off, `AllowUsers`, rate limit in nftables) (sudo); then forward the router port to this PC |
 | `./install.sh limits` | Desktop priority and Docker ceiling (sudo); see Resource limits |
 | `./install.sh tts` | Piper natural voices |
-| `./install.sh gaming` | Steam, GameMode, MangoHud |
 | `./install.sh claude` | Claude Code settings and status line |
 | `./install.sh wipe --dry-run` | Preview the factory reset (destructive without the flag) |
 
