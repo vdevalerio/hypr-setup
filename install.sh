@@ -833,6 +833,9 @@ save_dotfiles() {
         cp -a "$src" "$dst"
     done
     for ex in "${SAVE_EXCLUDE[@]}"; do rm -rf "${DOTS:?}/$ex"; done
+    # fcitx5 writes the last input method used into DefaultIM on every switch:
+    # keep the layout list in git but pin the default so switching never shows up as a change
+    sed -i 's/^DefaultIM=.*/DefaultIM=keyboard-us/' "$DOTS/.config/fcitx5/profile"
     save_private
 
     info "Done. Size: $(du -sh "$DOTS" | cut -f1)"
