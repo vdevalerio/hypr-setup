@@ -191,7 +191,7 @@ Tested on: Ryzen 7 7735HS + Radeon 680M + RTX 4050 (laptop), Hyprland 0.56.
 - **Before every update** pacman saves the package list (with versions) and a copy of `/etc` in
   `/var/backups/hypr-setup/` (the last 10). To roll a package back: `sudo pacman -U
   /var/cache/pacman/pkg/<package>-<version>...`.
-- **Rollback snapshots:** Timeshift (rsync mode, since the disk is ext4) copies `/` (not `/home`) to `/timeshift` before every `update`; the last 5 are kept. Hard links make all but the
+- **Rollback snapshots:** Timeshift (rsync mode, since the disk is ext4) copies `/` (not `/home`) to `/timeshift` before every `update`; the last 2 are kept (each one past the first costs 1.5–5.5 GB on ext4). Hard links make all but the
   first one fast and small. A copy of `/boot` (a separate partition) travels inside each snapshot.
   - `sudo hypr-setup-rollback create` (now) · `list` · `restore [name]` (asks to confirm, restores `/` and
     `/boot`, then reboot). If the system doesn't boot at all, boot a live USB, mount the root

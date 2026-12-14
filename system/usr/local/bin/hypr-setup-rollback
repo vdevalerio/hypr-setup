@@ -3,13 +3,13 @@
 # it copies / (not /home: backup.sh covers your files) and keeps hard links between snapshots.
 # /boot is a separate partition, so a copy of it travels inside each snapshot; without it a
 # restore would bring back old kernel modules next to a newer kernel image.
-#   hypr-setup-rollback create [comment]   snapshot now (the update does it for you); keeps the last 5
+#   hypr-setup-rollback create [comment]   snapshot now (the update does it for you); keeps the last 2
 #   hypr-setup-rollback list               snapshots
 #   hypr-setup-rollback restore [name]     restore / and /boot from a snapshot, then reboot
 set -euo pipefail
 [[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
 
-KEEP=5
+KEEP=2
 SNAPS=/timeshift/snapshots
 BOOT_COPY=/var/lib/hypr-setup/boot-backup
 
