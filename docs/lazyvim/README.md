@@ -18,6 +18,7 @@ follow-up key. `<leader>sk` searches all keymaps by name.
 | [Formatting and cleanup](formatting-and-cleanup.md) | Column 80, clean-on-save, `<leader>c*`           |
 | [Python and data](python-and-data.md)               | IPython REPL, `# %%` cells, notebooks, CSV view  |
 | [Writing](writing.md)                               | Markdown, spell checking (EN + PT-BR), man pages |
+| [Claude Code](claude-code.md)                       | Claude split, send selection, review its diffs   |
 | [Configuration](configuration.md)                   | How the config is laid out and how to change it  |
 
 ## Cheat sheet
@@ -35,6 +36,7 @@ follow-up key. `<leader>sk` searches all keymaps by name.
 | `<leader>ca`      | Code action                     |
 | `<leader>cf`      | Format file                     |
 | `<leader>gg`      | Lazygit                         |
+| `<leader>ac`      | Claude Code (toggle)            |
 | `<leader>uH`      | Toggle dotfiles in the explorer |
 | `<leader>l`       | Lazy (plugin manager)           |
 | `<leader>cm`      | Mason (LSP/formatter installer) |

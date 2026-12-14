@@ -646,6 +646,7 @@ the password field on a glass card and, at the bottom, the music playing, the ke
 - **Go:** `gopls`, format on save with `goimports` + `gofumpt`, Delve debugging, `neotest-golang` tests (`<leader>t`), `gomodifytags`/`impl` (LazyVim `lang.go` extra). Installed by `./install.sh nvim`.
 - **Mermaid:** ` ```mermaid ` blocks in Markdown are drawn as diagrams right below the code (Snacks.image + `mmdc`, kitty graphics protocol, works inside tmux thanks to `allow-passthrough`). Cached, re-rendered only when the block changes. `<leader>uI` shows the image under the cursor in a float. Installed by `./install.sh nvim`.
 - **Markdown:** tables and headings are rendered inline; they stay rendered while moving the cursor in normal mode and show the real characters only in insert mode (wide rows wrap like plain text, so the cursor never jumps). `<leader>cp` opens a live preview in a window next to the editor.
+- **Claude Code:** `<leader>ac` opens Claude in a split; it sees the current file and selection (`<leader>as` sends a selection, `<leader>ab` the buffer) and its edits open as a diff (`<leader>aa` accept, `<leader>ad` reject). A `claude` in another tmux pane attaches with `/ide` (LazyVim `ai.claudecode` extra).
 - **Plots:** matplotlib's open in a floating window.
 - **Look:** transparent background, with the wallpaper colors updated live.
 
