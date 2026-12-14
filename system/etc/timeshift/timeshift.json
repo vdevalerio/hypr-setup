@@ -22,6 +22,8 @@
     "/root/**",
     "/var/cache/pacman/pkg/**",
     "/var/lib/docker/**",
+    "/var/lib/containerd/**",
+    "/var/lib/plocate/**",
     "/var/lib/systemd/coredump/**"
   ],
   "exclude-apps" : []
