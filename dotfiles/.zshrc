@@ -184,3 +184,7 @@ fi
 
 # ── Prompt ───────────────────────────────────────────────────
 (( $+commands[starship] )) && eval "$(starship init zsh)"
+
+# Android SDK tools (adb)
+export ANDROID_HOME="$HOME/Android/Sdk"
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
