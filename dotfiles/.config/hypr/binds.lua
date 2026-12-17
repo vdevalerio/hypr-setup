@@ -216,3 +216,14 @@ bind("XF86AudioNext",         hl.dsp.exec_cmd(scripts .. "mediakey.sh next"),   
 bind("XF86AudioPrev",         hl.dsp.exec_cmd(scripts .. "mediakey.sh previous"),   "Previous track",  { locked = true })
 bind("XF86AudioPlay",         hl.dsp.exec_cmd(scripts .. "mediakey.sh play-pause"), "Play/pause",      { locked = true })
 bind("XF86AudioPause",        hl.dsp.exec_cmd(scripts .. "mediakey.sh play-pause"), "Play/pause",      { locked = true })
+
+-- ── Media keys for keyboards without them (SUPER + F2…F12) ───
+bind(M("F2"),  hl.dsp.exec_cmd(scripts .. "brightness.sh down"),    "Brightness down (focused monitor)", { locked = true, repeating = true })
+bind(M("F3"),  hl.dsp.exec_cmd(scripts .. "brightness.sh up"),      "Brightness up (focused monitor)", { locked = true, repeating = true })
+bind(M("F4"),  hl.dsp.exec_cmd(scripts .. "osd.sh mic mute"),       "Mute microphone", { locked = true })
+bind(M("F7"),  hl.dsp.exec_cmd(scripts .. "mediakey.sh previous"),   "Previous track",  { locked = true })
+bind(M("F8"),  hl.dsp.exec_cmd(scripts .. "mediakey.sh play-pause"), "Play/pause",      { locked = true })
+bind(M("F9"),  hl.dsp.exec_cmd(scripts .. "mediakey.sh next"),       "Next track",      { locked = true })
+bind(M("F10"), hl.dsp.exec_cmd(scripts .. "osd.sh volume mute"),    "Mute",            { locked = true })
+bind(M("F11"), hl.dsp.exec_cmd(scripts .. "osd.sh volume down"),    "Volume down",     { locked = true, repeating = true })
+bind(M("F12"), hl.dsp.exec_cmd(scripts .. "osd.sh volume up"),      "Volume up",       { locked = true, repeating = true })

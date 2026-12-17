@@ -108,3 +108,13 @@ and `SUPER + ALT + SHIFT + Tab` cycle the tabs forward and back.
 Volume, mute, microphone mute, brightness (of the focused monitor), play/pause,
 next and previous track all work from the keyboard's `XF86` keys and show an
 on-screen indicator.
+
+On keyboards without those keys, use `SUPER` with the function row (these also
+work on the lock screen):
+
+| Keys | Action |
+| --- | --- |
+| `SUPER + F2` / `F3` | Brightness down / up (focused monitor) |
+| `SUPER + F4` | Mute microphone |
+| `SUPER + F7` / `F8` / `F9` | Previous track / play-pause / next track |
+| `SUPER + F10` / `F11` / `F12` | Mute / volume down / volume up |

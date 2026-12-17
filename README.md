@@ -366,6 +366,9 @@ to change), keyboard layout and suspend, reboot and shut down buttons.
 | SHIFT + Print | All monitors |
 | CTRL + Print | Focused monitor only |
 | SUPER + Print | Area + editor (satty) |
+| SUPER + F7 / F8 / F9 | Previous track / play-pause / next track (keyboards without media keys) |
+| SUPER + F10 / F11 / F12 | Mute / volume down / volume up |
+| SUPER + F2 / F3 / F4 | Brightness down / up / mute microphone |
 
 ### Mouse
 - **Bar:** everything is clickable.
