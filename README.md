@@ -702,6 +702,7 @@ hypr-setup/
 - **Context hygiene**: auto-compact at 70% of a 300k window; Bash output capped at 20k chars, MCP output at 10k tokens.
 - **Status line**: model · context bar (green/yellow/red) · session cost · 5-hour plan usage · dir · branch. `/clear` before the bar turns red.
 - **Heavy commands are limited**: a rule (`~/.claude/rules/heavy-commands.md`) makes Claude start builds, tests, installs and encodes with `capped -s` (the command's shell moves into the limited group, see **Resource limits**; `cd`, pipes and heredocs keep working). If it forgets, the `PreToolUse` hook `capped-guard.mjs` refuses the command and asks for the prefix; it never rewrites or approves commands. The list of what counts as heavy is at the top of the hook.
+- **Sound with the notification**: the `Notification` hook `notify-sound.sh` plays a short sound when Claude Code notifies you (it finished and is waiting, or needs a permission). Silent in Do Not Disturb. Other sound: `CLAUDE_NOTIFY_SOUND=/path/to/file` in the `env` block of `~/.claude/settings.json`.
 - **Fewer prompts**: read-only commands (git status/diff/log, rg, ls, hyprctl queries…) are pre-approved.
 - **Waybar chip** (monitor island, 󰚩): session (clock icon, 5h) and weekly (calendar icon) plan usage while a session is open, otherwise today's tokens; the tooltip adds when each limit resets (the weekly one shows the day) plus today / 7 days by model. Click for the `ccusage` report. In the terminal: `ccu daily`, `ccu blocks --active`.
 

@@ -20,3 +20,7 @@ notify-send "Title" "Body"
 
 Volume, brightness and caps-lock indicators are also swaync notifications
 (`app-name osd`, replaced in place so they do not stack).
+
+Notifications are silent, except Claude Code's: its `Notification` hook
+(`~/.claude/hooks/notify-sound.sh`, installed by `./install.sh claude`) plays a
+sound, unless Do Not Disturb is on.

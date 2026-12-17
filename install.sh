@@ -100,6 +100,7 @@ MANAGED=(
     .claude/statusline.sh
     .claude/hooks/friction-log.mjs
     .claude/hooks/capped-guard.mjs
+    .claude/hooks/notify-sound.sh
     .claude/rules/heavy-commands.md
     .claude/skills/forge-skills
     .claude/skills/retro
@@ -117,7 +118,8 @@ PKGS_APPS=(kitty yazi poppler resvg 7zip unzip gvfs gvfs-mtp ffmpegthumbnailer f
            firefox mpv imv btop fastfetch libva-utils
            foliate zathura zathura-pdf-mupdf speech-dispatcher espeak-ng   # document readers (+ TTS for Foliate)
            xournalpp libwacom)   # handwritten notes / PDF annotation with a Wacom or stylus tablet
-PKGS_AUDIO=(pipewire pipewire-pulse pipewire-alsa pipewire-jack wireplumber pavucontrol playerctl sof-firmware)
+PKGS_AUDIO=(pipewire pipewire-pulse pipewire-alsa pipewire-jack wireplumber pavucontrol playerctl sof-firmware
+    sound-theme-freedesktop)
 PKGS_SYSTEM=(networkmanager network-manager-applet bluez bluez-utils blueman power-profiles-daemon brightnessctl
              ddcutil    # external monitor brightness (DDC/CI)
              udiskie udisks2 reflector
@@ -552,6 +554,7 @@ setup_claude() {
     install -Dm755 "$DOTS/.claude/statusline.sh" "$HOME/.claude/statusline.sh"
     install -Dm755 "$DOTS/.claude/hooks/friction-log.mjs" "$HOME/.claude/hooks/friction-log.mjs"
     install -Dm755 "$DOTS/.claude/hooks/capped-guard.mjs" "$HOME/.claude/hooks/capped-guard.mjs"
+    install -Dm755 "$DOTS/.claude/hooks/notify-sound.sh" "$HOME/.claude/hooks/notify-sound.sh"
     install -Dm644 "$DOTS/.claude/rules/heavy-commands.md" "$HOME/.claude/rules/heavy-commands.md"
     mkdir -p "$HOME/.claude/skills" && cp -r "$DOTS/.claude/skills/." "$HOME/.claude/skills/"
     local cur="$HOME/.claude/settings.json" tmp
