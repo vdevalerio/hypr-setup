@@ -43,7 +43,7 @@ function W.first_empty()
     return base + 10
 end
 
--- Rules (1–5 of each monitor always stay on the bar) and each monitor in its own set.
+-- Rules: each monitor in its own set (no persistent ones: empty workspaces vanish from the bar).
 -- Called when the config loads and when a monitor is connected/disconnected.
 local rules = {}
 function W.setup()
@@ -57,7 +57,7 @@ function W.setup()
             table.insert(rules, hl.workspace_rule({
                 workspace  = tostring(base + n),
                 monitor    = m.name,
-                persistent = n <= 5,
+                persistent = false,   -- the bar shows only occupied workspaces + the current one
                 default    = n == 1,
             }))
         end

@@ -13,7 +13,7 @@ Everything in this repo is written in **English** (code, comments, docs, UI stri
 
 ## Architecture
 - Hyprland config is **Lua** (`hyprland.lua`, `binds.lua`, `rules.lua`, `workspaces.lua`, `monitors.lua`, `colors.lua`), not hyprlang. Check API against `/usr/share/hypr/stubs/hl.meta.lua`; dispatch from the shell with `hyprctl dispatch 'hl.dsp.…'`. Validate with `hyprctl configerrors`.
-- Per-monitor workspaces: internal panel 1–10, next monitors 11–20, 21–30 (ordered internal-first, then connector name). 1–5 are persistent.
+- Per-monitor workspaces: internal panel 1–10, next monitors 11–20, 21–30 (ordered internal-first, then connector name). None are persistent: the bar and the overview show only occupied workspaces + the current one (Hyprland destroys an empty one when you leave it).
 - Colors: `themes/theme.py` (fixed palettes in `themes/palettes/*.txt` or `auto` k-means from the wallpaper) writes every color file (Hyprland, hyprlock, waybar, swaync, rofi, kitty, GTK, qt6ct, btop, fcitx5, Quickshell `colors.json`, SDDM). Accents use the mauve→blue **gradient** everywhere.
 - Sizes: `scripts/look.sh` (font %, gaps, scale; state in `look.conf`) generates `font.css`/`font.rasi`/`font.conf` — never put font sizes in style files. `look.sh gaps` also sets Waybar margins (= gaps_out).
 - Generated files carry an "AUTO-GENERATED … do not edit" header: change the generator, then regenerate.

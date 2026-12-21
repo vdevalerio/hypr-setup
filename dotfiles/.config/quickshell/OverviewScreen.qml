@@ -14,7 +14,7 @@ PanelWindow {
     readonly property var hmon: Hyprland.monitorFor(screen)
     readonly property bool focusedScreen: hmon !== null && Hyprland.focusedMonitor === hmon
 
-    // This monitor's workspaces (the fixed 1–5 and the occupied ones, as in the bar) + a "new" one at the end
+    // This monitor's workspaces (the occupied ones and the current one, as in the bar) + a "new" one at the end
     readonly property var workspaces: Hyprland.workspaces.values
         .filter(w => w.id > 0 && w.monitor === hmon)
         .sort((a, b) => a.id - b.id)

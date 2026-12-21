@@ -392,7 +392,7 @@ to change), keyboard layout and suspend, reboot and shut down buttons.
 - **Each monitor has its own workspaces 1–10.** SUPER + 1…0 and each monitor's bar apply only to that monitor.
   Internally, the laptop screen uses workspaces 1–10 and the other monitors 11–20, 21–30 (in connector
   order, not position: rearranging the screens doesn't scramble the workspaces). The bar shows 1–10 on
-  all of them. Workspaces 1–5 of each monitor are always shown, even when empty.
+  all of them. The bar shows only the workspaces with windows, plus the current one.
 - **Connecting or disconnecting** a monitor rearranges the workspaces and restarts the animated wallpaper by itself.
 - A monitor turned off in Displays **stays off after replugging** it. Turn it back on there (*Turn on* or *Reset*;
   both reload the Hyprland configuration).
@@ -529,7 +529,7 @@ The language applies to all apps at once, and the fcitx5 icon in the tray (the b
 
 ## Workspace overview
 
-**SUPER + Tab** shows each monitor's workspaces in a grid: the fixed ones (1–5), the occupied ones and a `+` for
+**SUPER + Tab** shows each monitor's workspaces in a grid: the occupied ones, the current one and a `+` for
 a new workspace. Windows appear at their real position and size, as live thumbnails, including
 those on hidden workspaces. Idle windows (that don't redraw) show the app icon.
 

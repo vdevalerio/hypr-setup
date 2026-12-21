@@ -11,8 +11,8 @@ third workspace of the monitor I am on":
 | Next monitor | 11–20 |
 | Third monitor | 21–30 |
 
-Monitors are ordered internal first, then by connector name. Workspaces 1–5 are
-persistent (they exist even when empty). Logic: `workspaces.lua`.
+Monitors are ordered internal first, then by connector name. No workspace is
+persistent: an empty one vanishes from the bar and the overview once you leave it. Logic: `workspaces.lua`.
 
 `SUPER + , / .` and `Page Up/Down` move only through the focused monitor's own
 workspaces. Right-clicking the workspaces on the bar lists every open window
