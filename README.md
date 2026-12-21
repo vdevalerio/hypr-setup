@@ -447,12 +447,13 @@ Install once: `./install.sh cast` (also part of the full install).
 The bar shows only the essentials, in "islands": workspaces and active window on the left; clock and music in the
 center; tray (Wi-Fi, Bluetooth, language and other background apps), monitoring, volume, battery, notifications, control center and power on the right.
 
-The **monitoring** island shows CPU usage, the usage of the busiest GPU, CPU temperature, RAM and
-the `/` disk. Each item turns yellow or red under load or heat. The tooltip gives the details of each
-card (usage, temperature, VRAM, power draw) and of all sensors, and clicking opens **btop**. The NVIDIA GPU
-is only queried if it is already awake, so the reading doesn't pull the card out of power-saving mode. Script:
-`~/.config/hypr/scripts/sysmon.sh` (`gpu`, `temp`, `pressure`, `top`). A memory-pressure warning appears there
-only while programs are stalling for RAM (see **Resource limits**).
+The **monitoring** island is a single summary: CPU usage, RAM and CPU temperature. The GPU, the `/` disk and
+memory pressure join it only when they need attention, and a metric in trouble turns yellow or red. Hovering
+opens a drawer with the GPU (each card's usage, temperature, VRAM and power draw in the tooltip), the disk and
+Claude Code usage; the summary's tooltip has the load, swap, fans and, under memory pressure, the largest
+processes. Clicking opens **btop**. The NVIDIA GPU is only queried if it is already awake, so the reading
+doesn't pull the card out of power-saving mode. Script: `~/.config/hypr/scripts/sysmon.sh` (`summary`, `gpu`,
+`temp`, `pressure`, `top`); see **Resource limits** for memory pressure.
 
 The `󰒓` button (or **SUPER + A**) opens the **control center**, a panel below the bar with:
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# Waybar monitoring island: GPU and temperatures (CPU, memory and disk use the native modules).
+# Waybar monitoring island: summary (CPU, RAM, temperature) and GPU/temperature details (disk uses the native module).
 #   sysmon.sh gpu    (continuous) usage of the busiest GPU; tooltip with each card (usage, temperature, VRAM, power draw)
 #   sysmon.sh temp   CPU temperature; tooltip with all sensors
 #   sysmon.sh pressure  memory-pressure warning (empty while there is no pressure)
+#   sysmon.sh summary   (continuous) CPU · RAM · temperature, plus GPU/disk/pressure when they need attention
 #   sysmon.sh top    opens btop in a floating window
 # NVIDIA is only queried if it is already awake (D0): nvidia-smi would take the card out of
 # power-saving mode (RTD3) on every reading.
@@ -97,6 +98,7 @@ gpu)   # continuous: the iGPU reading jumps between 0 and 100 → sample every 0
         fi
         c=$(klass "$max" $UWARN $UCRIT)
         [[ $(klass "$maxtemp" $WARN $CRIT) == critical ]] && c=critical
+        echo "$max $c" > "${XDG_RUNTIME_DIR:-/tmp}/sysmon-gpu"   # read by summary mode
         json "$max%" "$(printf '%b' "$tip\n\nClick: btop")" "$c" "$max" || exit
     done ;;
 temp)
@@ -127,8 +129,60 @@ pressure)   # hidden unless programs are stalling for lack of RAM (kernel PSI, %
         tip+="\n$(numfmt --to=iec $((rss * 1024)))  ${comm//\\/}"
     done < <(ps -eo rss=,comm= --sort=-rss | head -5)
     json "$(printf '\U000F0026') RAM $p%" "$(printf '%b' "$tip\n\nClick: btop")" "$(klass "$p" 10 30)" "$p" ;;
+summary)   # continuous: CPU · RAM · temperature; GPU, disk and memory pressure only when they need attention
+    colors=~/.config/waybar/colors.css
+    hex() { sed -n "s/^@define-color $1 \(#[0-9a-fA-F]*\);/\1/p" "$colors"; }
+    YEL=$(hex yellow) RED=$(hex red); YEL=${YEL:-#f9e2af} RED=${RED:-#f38ba8}
+    I_CPU=$(printf '\U000F0EE0') I_RAM=$(printf '\U000F035B') I_TEMP=$(printf '\U000F050F')
+    I_GPU=$(printf '\U000F08AE') I_DISK=$(printf '\U000F02CA') I_PSI=$(printf '\U000F0026')
+    rank() { case $1 in critical) echo 2 ;; warning) echo 1 ;; *) echo 0 ;; esac; }
+    paint() {   # class, text → text in the state color (normal: unchanged)
+        case $1 in critical) echo "<span color='$RED'>$2</span>" ;; warning) echo "<span color='$YEL'>$2</span>" ;; *) echo "$2" ;; esac
+    }
+    exec {tick}<> <(:)
+    read -r _ u n s i w q sq st _ < /proc/stat; pbusy=$((u + n + s + q + sq + st)); ptotal=$((pbusy + i + w))
+    tickn=0 disk=0
+    while :; do
+        read -rt 2 -u "$tick"
+        read -r _ u n s i w q sq st _ < /proc/stat
+        busy=$((u + n + s + q + sq + st)); total=$((busy + i + w))
+        cpu=$(( total > ptotal ? 100 * (busy - pbusy) / (total - ptotal) : 0 )); pbusy=$busy ptotal=$total
+        while read -r k v _; do
+            case $k in MemTotal:) mt=$v ;; MemAvailable:) ma=$v ;; SwapTotal:) stt=$v ;; SwapFree:) sf=$v ;; esac
+        done < /proc/meminfo
+        mem=$(( 100 * (mt - ma) / mt ))
+        t=$(cpu_temp); t=${t:-0}
+        (( tickn++ % 30 == 0 )) && { disk=$(df --output=pcent / | tail -1); disk=${disk//[ %]/}; }
+        read -r _ avg _ < /proc/pressure/memory; p=${avg#avg10=}; p=${p%.*}
+        read -r gpu gc _ 2>/dev/null < "${XDG_RUNTIME_DIR:-/tmp}/sysmon-gpu" || gc=normal
+
+        cc=$(klass "$cpu" 70 90) mc=$(klass "$mem" 75 90) tc=$(klass "$t" $WARN $CRIT)
+        dc=$(klass "$disk" 80 92) pc=$(klass "$p" 10 30)
+        text="$(paint "$cc" "$I_CPU $cpu%")  $(paint "$mc" "$I_RAM $mem%")  $(paint "$tc" "$I_TEMP ${t}°")"
+        [[ $gc != normal ]] && text+="  $(paint "$gc" "$I_GPU $gpu%")"
+        [[ $pc != normal ]] && text+="  $(paint "$pc" "$I_PSI RAM $p%")"
+        [[ $dc != normal ]] && text+="  $(paint "$dc" "$I_DISK $disk%")"
+        worst=normal
+        for c in "$cc" "$mc" "$tc" "$gc" "$pc" "$dc"; do (( $(rank "$c") > $(rank "$worst") )) && worst=$c; done
+        tip="<b>CPU</b>  $cpu%  ·  load $(cut -d' ' -f1-3 /proc/loadavg)\n<b>RAM</b>  $(( (mt - ma) / 1048576 )).$(( (mt - ma) % 1048576 * 10 / 1048576 )) / $(( mt / 1048576 )) GiB"
+        (( stt > 0 )) && tip+="  ·  swap $(( (stt - sf) / 1024 )) MiB"
+        tip+="\n<b>CPU temp</b>  ${t}°C"
+        if h=$(hwmon_by_name acer) && [[ -r $h/fan1_input ]]; then
+            tip+="  ·  fans $(<"$h/fan1_input") / $(<"$h/fan2_input") rpm"
+        fi
+        tip+="\n<b>Disk /</b>  $disk% used"
+        (( p > 0 )) && tip+="\n<b>Memory pressure</b>  $p% of the time waiting for RAM"
+        if [[ $pc != normal ]]; then   # who is holding the RAM (ps only runs under pressure)
+            tip+="\n\nLargest processes:"
+            while read -r rss comm; do
+                comm=${comm//&/&amp;}; comm=${comm//</&lt;}
+                tip+="\n$(numfmt --to=iec $((rss * 1024)))  ${comm//\\/}"
+            done < <(ps -eo rss=,comm= --sort=-rss | head -5)
+        fi
+        json "$text" "$(printf '%b' "$tip\n\nHover: GPU, disk, Claude · Click: btop")" "$worst" "$cpu" || exit
+    done ;;
 top)
     pgrep -x btop >/dev/null && exec hyprctl dispatch 'hl.dsp.focus({ window = "class:btop-float" })'
     exec "$(dirname "$0")/app.sh" kitty --class btop-float -e btop ;;   # size: btop-size rule (rules.lua)
-*)  sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+*)  sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
 esac

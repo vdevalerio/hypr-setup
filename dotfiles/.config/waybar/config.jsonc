@@ -20,9 +20,11 @@
         "orientation": "horizontal",
         "modules": ["custom/launcher", "hyprland/workspaces", "hyprland/submap"]
     },
+    // Monitoring: one summary (CPU · RAM · temp, plus whatever needs attention); hover reveals the details
     "group/monitor": {
         "orientation": "horizontal",
-        "modules": ["cpu", "custom/gpu", "custom/temp", "memory", "custom/pressure", "disk", "custom/claude"]
+        "drawer": { "transition-duration": 300, "children-class": "monitor-child", "transition-left-to-right": false },
+        "modules": ["custom/sysmon", "custom/gpu", "disk", "custom/claude"]
     },
     "group/tray-drawer": {
         "orientation": "horizontal",
@@ -72,7 +74,7 @@
 
     "hyprland/window": {
         "format": "{}",
-        "max-length": 18,
+        "max-length": 30,
         "separate-outputs": true,
         // Click on the title: open windows in each workspace (the workspace buttons do not accept
         // an extra click: Waybar delivers the click to the button, never to the module)
@@ -131,38 +133,15 @@
     },
 
     // Monitoring: click opens btop; the color turns yellow/red under load or heat
-    "cpu": {
-        "interval": 2,
-        "format": "󰻠 {usage}%",
-        "states": { "warning": 70, "critical": 90 },
-        "tooltip-format": "<b>CPU</b>  {usage}%  ·  {avg_frequency} GHz\nLoad: {load}\n\nClick: btop",
+    "custom/sysmon": {
+        "exec": "~/.config/hypr/scripts/sysmon.sh summary",   // long-running process (one line every 2 s)
+        "return-type": "json",
         "on-click": "setsid -f ~/.config/hypr/scripts/sysmon.sh top"
     },
     "custom/gpu": {
         "exec": "~/.config/hypr/scripts/sysmon.sh gpu",   // long-running process (one line every 3 s)
         "return-type": "json",
         "format": "󰢮 {}",
-        "on-click": "setsid -f ~/.config/hypr/scripts/sysmon.sh top"
-    },
-    "custom/temp": {
-        "exec": "~/.config/hypr/scripts/sysmon.sh temp",
-        "return-type": "json",
-        "interval": 3,
-        "format": "󰔏 {}",
-        "on-click": "setsid -f ~/.config/hypr/scripts/sysmon.sh top"
-    },
-    "memory": {
-        "interval": 5,
-        "format": "󰍛 {percentage}%",
-        "states": { "warning": 75, "critical": 90 },
-        "tooltip-format": "<b>RAM</b>  {used:0.1f} / {total:0.1f} GiB\n<b>Swap</b>  {swapUsed:0.1f} / {swapTotal:0.1f} GiB\n\nClick: btop",
-        "on-click": "setsid -f ~/.config/hypr/scripts/sysmon.sh top"
-    },
-    // only visible while programs are stalling for lack of RAM
-    "custom/pressure": {
-        "exec": "~/.config/hypr/scripts/sysmon.sh pressure",
-        "return-type": "json",
-        "interval": 5,
         "on-click": "setsid -f ~/.config/hypr/scripts/sysmon.sh top"
     },
     // Claude Code: plan 5-hour usage while a session is open (status line cache), else today's tokens
@@ -245,7 +224,7 @@
         "exec": "~/.config/hypr/scripts/clipboard.sh status",
         "return-type": "json",
         "interval": 10,
-        "format": "\udb80\udd4c {}",
+        "format": "\udb80\udd4c",   // icon only: the count and latest items are in the tooltip
         "on-click": "setsid -f ~/.config/hypr/scripts/clipboard.sh"
     },
     "custom/todo": {
