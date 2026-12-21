@@ -8,6 +8,11 @@
 -- drawn as ONE block of virtual lines over hidden rows, which Neovim can't scroll through
 -- (invisible cursor, the view jumps, gj skipping dozens of lines). cell = "raw" only swaps
 -- the pipes, so wide rows wrap like plain text; use <leader>cp for a full preview.
+--
+-- <leader>cv: render-markdown's own preview, a rendered copy in a split on the right that
+-- follows every edit and the cursor. The buffer being edited stops rendering while it is
+-- open, so the cursor moves through plain text. Nobody moves inside the copy, so it gets
+-- the full table rendering (padded, aligned columns, wrapped when wider than the split).
 
 return {
   {
@@ -32,6 +37,25 @@ return {
       code = { border = "none" },
       pipe_table = { wrap = false, cell = "raw" },
       win_options = { concealcursor = { rendered = "nvc" } },
+      overrides = {
+        preview = {
+          render_modes = true,
+          pipe_table = { wrap = true, cell = "padded" },
+          -- line numbers of the copy mean nothing to the reader
+          win_options = {
+            number = { default = vim.o.number, rendered = false },
+            relativenumber = { default = vim.o.relativenumber, rendered = false },
+          },
+        },
+      },
+    },
+    keys = {
+      {
+        "<leader>cv",
+        function() require("render-markdown").preview() end,
+        ft = "markdown",
+        desc = "Rendered View (Side Split)",
+      },
     },
   },
 }

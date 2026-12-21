@@ -23,7 +23,7 @@ run `./install.sh save` in the repo to copy them into `dotfiles/.config/nvim`.
         ├── explorer.lua      <leader>uH dotfiles toggle
         ├── formatting.lua    conform + nvim-lint settings
         ├── diagnostics.lua   full diagnostic message under the cursor line (virtual lines)
-        └── markdown.lua      render-markdown (tables unwrapped, raw cells) + preview window
+        └── markdown.lua      render-markdown (tables unwrapped, raw cells), <leader>cv rendered split + preview window
 ```
 
 ## Adding a plugin
