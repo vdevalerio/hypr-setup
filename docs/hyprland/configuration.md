@@ -7,7 +7,7 @@
 ├── rules.lua           window and layer rules
 ├── workspaces.lua      per-monitor workspace numbering
 ├── monitors.lua        applies monitors.conf
-├── monitors.conf       per-monitor settings (written by the control center)
+├── monitors.conf       per-monitor settings (written by the control center; per machine, not in the repo)
 ├── colors.lua          GENERATED from the theme
 ├── look.conf           font %, gaps, scale (written by look.sh)
 ├── hypridle.conf       idle timers

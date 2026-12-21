@@ -8,7 +8,7 @@ Everything in this repo is written in **English** (code, comments, docs, UI stri
 - The **live files in `~/.config` are the source of truth.** Edit them, test live, then `./install.sh save` (copies the MANAGED list into `dotfiles/`), commit, `git push` (private GitHub `vdevalerio/hypr-setup`, ssh).
 - `install.sh` subcommands: `all` (default) · `dotfiles` · `nvim` · `save` · `data` · `extras` · `boot` · `sddm`. Anything needing sudo is run **by the user** (`! ./install.sh <cmd>`); sudo asks for a password.
 - **Every change to the setup ships with its documentation** (README: features, shortcuts table, commands; this file for architecture/gotchas) in the same commit.
-- New config paths must be added to `MANAGED` (and generated/personal files to `SAVE_EXCLUDE`). Personal files (own wallpapers, `~/.face`) are never synced; default wallpapers are deploy-only.
+- New config paths must be added to `MANAGED` (and generated/personal files to `SAVE_EXCLUDE`). Not tracked on purpose: `hypr/monitors.conf` (this machine's screens) and the global `git/ignore` (other installers append to it). Personal files (own wallpapers, `~/.face`) are never synced; default wallpapers are deploy-only.
 - Test a full install in the VM: `test/vm.sh` (QEMU/KVM, ssh `localhost:2222`, user tester/tester, files in `~/VMs/hypr-setup-test`). Screenshot the VM by `grim`-ing the qemu window geometry from `hyprctl clients -j`.
 
 ## Architecture

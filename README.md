@@ -399,7 +399,7 @@ to change), keyboard layout and suspend, reboot and shut down buttons.
 - SUPER + O focuses the next monitor and SUPER + SHIFT + O sends the window to it.
 - **Configuring the screens:** control center → **Displays**. For each monitor: position (left of,
   right of, above or below another), resolution and refresh rate, scale, rotation, mirroring another monitor,
-  turning off/on, back to automatic. Applies immediately and is saved to `~/.config/hypr/monitors.conf`,
+  turning off/on, back to automatic. Applies immediately and is saved to `~/.config/hypr/monitors.conf` (per machine, not synced to the repo),
   by the monitor's description (still applies if you switch ports). With no adjustment, everything is automatic
   (the new monitor goes to the right) and the scale follows SUPER + CTRL + ALT + `=` / `-` (all monitors).
 - **Scale per monitor:** SUPER + SHIFT + ALT + `=` / `-` / `0` changes only the focused monitor (any monitor, however

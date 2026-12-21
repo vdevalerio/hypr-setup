@@ -1,8 +1,0 @@
-# Ignored in all repositories
-.venv/
-__pycache__/
-.ipynb_checkpoints/
-.direnv/
-.envrc.local
-.DS_Store
-*.swp
