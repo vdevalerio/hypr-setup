@@ -445,7 +445,7 @@ Install once: `./install.sh cast` (also part of the full install).
 ## Bar and control center
 
 The bar shows only the essentials, in "islands": workspaces and active window on the left; clock and music in the
-center; tray (Wi-Fi, Bluetooth, language and other background apps), monitoring, volume, battery, notifications, control center and power on the right.
+center; tray (`󰅁`, hover: background apps such as Spotify or KeePassXC, plus Wi-Fi, Bluetooth and language), monitoring, volume, battery, notifications, control center and power on the right.
 
 The **monitoring** island is a single summary: CPU usage, RAM and CPU temperature. The GPU, the `/` disk and
 memory pressure join it only when they need attention, and a metric in trouble turns yellow or red. Hovering

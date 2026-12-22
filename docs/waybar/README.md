@@ -8,7 +8,7 @@ style in `style.css`; `colors.css` and `font.css` are generated. It runs under
 | --- | --- |
 | Left | Launcher button, workspaces, submap indicator (e.g. resize mode), then the focused window title |
 | Center | Clock (calendar in the tooltip) and the now-playing track (`playerctl`) |
-| Tray | Drawer: toggle button + tray icons |
+| Tray | Drawer: hover the `󰅁` button for background apps (Spotify, KeePassXC…), Wi-Fi, Bluetooth and the input method. Apps that report themselves as "passive" are shown too. KeePassXC needs *Settings → General → Show a system tray icon*. |
 | Monitor | Summary: CPU, memory, temperature (+ GPU, disk, memory pressure when they need attention); hover opens a drawer with GPU, disk, Claude usage |
 | Status | To-do count, updates badge, VPN, volume, battery |
 | Actions | Clipboard, recording indicator, notification center, control center, power menu |

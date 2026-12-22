@@ -125,9 +125,11 @@
     // ── Right ──────────────────────────────────────────────
     "custom/tray-toggle": {
         "format": "󰅁",
-        "tooltip-format": "Hover: background apps (Wi-Fi, Bluetooth...)"
+        "tooltip-format": "Hover: background apps (Spotify, Wi-Fi, Bluetooth...)"
     },
+    // Background apps (Spotify, KeePassXC...) plus Wi-Fi, Bluetooth and the input method
     "tray": {
+        "show-passive-items": true,   // Spotify (and other Electron/Chromium apps) report "Passive" all the time
         "icon-size": 15,
         "spacing": 10
     },
